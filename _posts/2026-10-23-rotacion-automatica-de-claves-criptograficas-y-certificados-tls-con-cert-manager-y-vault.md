@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Mitigación de Incidentes por Caducidad de Secretos en Ecosistemas MACH: Rotación Cero-Downtime con cert-manager y Vault"
+description: "La rotación cero-downtime de secretos en MACH con cert-manager y Vault evita interrupciones por caducidad de certificados en Kubernetes."
 seo_title: "Mitigación de Incidentes por Caducidad de Secretos en Ecosistemas"
 date: 2026-10-23 09:00:00 -0600
 lang: es

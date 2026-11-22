@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Optimización del TBT en E-Commerce Global: React Server Components e Hidratación Parcial en Arquitecturas Headless"
+description: "Optimiza el TBT en e-commerce global con React Server Components y hidratación parcial en arquitecturas headless para mejorar el rendimiento."
 seo_title: "Optimización del TBT en E-Commerce Global"
 date: 2026-09-29 09:00:00 -0600
 lang: es

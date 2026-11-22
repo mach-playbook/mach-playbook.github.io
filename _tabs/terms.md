@@ -1,14 +1,14 @@
 ---
 title: Terms
 icon: fas fa-file-contract
-order: 10
+order: 11
 ---
 
 <div class="lang-block lang-es" markdown="1">
 
 # Términos de Servicio y Descargo Editorial
 
-**Última actualización: Agosto 2026**
+**Última actualización: Noviembre 2026**
 
 Bienvenido a **MACH Playbook** (accesible en [https://mach-playbook.github.io](https://mach-playbook.github.io/)). Al acceder y navegar en este sitio web, aceptas los siguientes términos y condiciones.
 
@@ -50,7 +50,7 @@ Para dudas sobre estos términos, comunícate a través de nuestra [Página de C
 
 # Terms of Service & Editorial Disclaimer
 
-**Last updated: August 2026**
+**Last updated: November 2026**
 
 Welcome to **MACH Playbook** (accessible at [https://mach-playbook.github.io](https://mach-playbook.github.io/)). By accessing or using this website, you agree to comply with and be bound by the following terms and conditions.
 

@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Federación de GraphQL (Apollo Federation v2) vs REST Gateway: Orquestación de API en la Era del Composable Commerce"
+description: "La Federación de GraphQL (Apollo Federation v2) ofrece una solución eficiente para orquestar APIs en Composable Commerce, superando las limitaciones."
 seo_title: "Federación de GraphQL (Apollo Federation v2) vs REST Gateway"
 date: 2026-09-06 09:00:00 -0600
 lang: es

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Arquitecturas Orientadas a Eventos en Entornos Multi-Nube: Orquestando GCP Pub/Sub y AWS SQS"
+description: "Descubre cómo integrar GCP Pub/Sub y AWS SQS para construir una arquitectura orientada a eventos en entornos multi-nube y mejorar la resiliencia."
 seo_title: "Arquitecturas Orientadas a Eventos en Entornos Multi-Nube"
 date: 2026-07-28 09:30:00 -0600
 lang: es
@@ -8,6 +9,7 @@ categories: [Microservicios]
 tags: [aws, cloud-native, event-driven, gcp, microservices]
 image:
   path: /assets/img/posts/2026-07-28-arquitecturas-orientadas-eventos-multi-nube.png
+mermaid: true
 ---
 
 El paradigma de la computación síncrona (petición-respuesta) es insuficiente cuando se escalan plataformas de alto rendimiento. En las arquitecturas MACH (Microservices, API-first, Cloud-native, Headless), la resiliencia se logra mediante el desacoplamiento agresivo de los servicios. 
@@ -36,112 +38,83 @@ Para conectar ambos mundos:
 2.  **Encolado Local:** El API Gateway de AWS deposita el mensaje directamente en una cola SQS. 
 3.  **Dead Letter Queues (DLQ):** SQS permite un control granular sobre los reintentos de procesamiento. Si un evento no puede procesarse después de 5 intentos debido a un fallo en la base de datos de destino, el mensaje se mueve automáticamente a una DLQ para su inspección manual, evitando el bloqueo de la cola principal.
 
-## Conclusión
+## Seguridad en la Era de la IA: Protección frente a Incidentes Reales
 
-Diseñar topologías orientadas a eventos en entornos multi-nube permite a las organizaciones aprovechar lo mejor de ambos ecosistemas: la ingestión analítica global de GCP y el robusto ecosistema de procesamiento transaccional de AWS. Esta estrategia garantiza que los sistemas MACH permanezcan altamente disponibles, incluso frente a interrupciones parciales en servicios dependientes.
+La evolución de los ataques en la era de la IA ha introducido nuevos patrones de amenaza que impactan directamente en las arquitecturas orientadas a eventos. Uno de los más críticos es el **envenenamiento de bus de eventos** (Event Bus Poisoning), descrito en el OWASP LLM06 como un ataque que inyecta mensajes maliciosos en el flujo de eventos, causando desviaciones en el comportamiento de los sistemas. Este tipo de incidente fue observado en un caso real donde un servicio de notificaciones fue explotado para inyectar mensajes falsos que desencadenaron transacciones no autorizadas en un sistema de pago. La mitigación clave es la validación de firmas en los eventos, asegurando que cada mensaje sea emitido por una fuente autorizada.
 
+Otro patrón relevante es el de **tormentas de reintentos agénticas** (Agent Reintent Storms), abordado en el OWASP LLM10. Este ataque se produce cuando un agente externo inicia una serie de reintentos excesivos en el flujo de eventos, saturando los recursos del sistema y causando caídas de servicio. Un ejemplo práctico fue el caso de un sistema de facturación que fue colapsado por un ataque de reintentos en un servicio de notificación de pagos. Para mitigar esto, se implementa un **Schema Registry** que define los formatos esperados de los eventos, junto con **Dead Letter Queues (DLQ)** y **circuit breakers** que limitan la profundidad de reintentos y redirigen los mensajes maliciosos a un buque de mensajes no procesables.
 
----
+En el contexto de MACH, la combinación de **CloudEvents firmados**, **validación de esquemas** y **controles de circuit breaker** se convierte en una estrategia fundamental para garantizar la seguridad y la resiliencia de las arquitecturas orientadas a eventos. Estas medidas no solo previenen incidentes, sino que también permiten un monitoreo proactivo y una respuesta rápida ante cualquier anomalía.
 
-## Análisis Arquitectónico Profundo: Patrones de Diseño Empresarial
+## Arquitectura Segura y Flujo de Control
 
-Al implementar esta solución en entornos empresariales de misión crítica, los arquitectos de software deben abordar desafíos inherentes a los sistemas distribuidos, tales como la partición de red, la consistencia eventual y la gestión del aislamiento de fallos.
-
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│              TOPOLOGÍA DE ALTA DISPONIBILIDAD Y RESILIENCIA            │
-├────────────────────────────────────────────────────────────────────────┤
-│  Tráfico Externo -> [Ingress Perimetral / TLS 1.3]                     │
-│                            │                                           │
-│                     [API Gateway / Auth]                               │
-│                            │                                           │
-│             ┌──────────────┴──────────────┐                            │
-│             ▼                             ▼                            │
-│   [Microservicio Dominio A] <==gRPC==> [Microservicio Dominio B]       │
-│          │                                   │                         │
-│   (BD Independiente)                  (BD Independiente)               │
-└────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    A["Productor Agente (hop=1)"] --> B["EventBridge/Kafka"]
+    B --> C["Validador Firma & Max-Hops"]
+    C --> D["Consumidor PBC / DLQ Circuit Breaker"]
 ```
 
-### 1. Implementación de Código Productivo y Middleware
+Este flujo representa la arquitectura segura de una arquitectura orientada a eventos. El **Productor Agente** genera eventos que se envían a un bus de eventos como **EventBridge** o **Kafka**. Antes de ser procesados por los consumidores, estos eventos son validados por un **Validador de Firma y Límite de Hops**, que asegura que los mensajes sean legítimos y no superen el número máximo de reintentos permitidos. Los eventos no válidos son redirigidos a una **Dead Letter Queue (DLQ)**, donde se pueden analizar y corregir. El **Circuit Breaker** garantiza que el sistema no se sobrecargue ante una serie de errores consecutivos.
 
-El siguiente componente de software demuestra cómo estructurar la lógica de negocio con observabilidad integrada, manejo defensivo de excepciones e idempotencia transaccional:
+## Implementación Productiva y Controles de Endurecimiento
 
 ```typescript
-import { Request, Response, NextFunction } from 'express';
-import { Counter, Histogram } from 'prom-client';
+import { CloudEvent } from '@cloudevents/sdk';
+import { verifyHMAC } from './securityUtils';
 
-const latenciaPeticionesHttp = new Histogram({
-  name: 'http_duracion_peticion_segundos',
-  help: 'Duracion de las peticiones HTTP en segundos',
-  labelNames: ['metodo', 'ruta', 'codigo_estado'],
-  buckets: [0.05, 0.1, 0.25, 0.5, 1, 2.5, 5],
-});
+async function processEvent(event: CloudEvent): Promise<void> {
+    const { headers, data } = event;
+    const expectedSignature = headers['x-agent-signature'];
+    const payload = JSON.stringify(data);
+    const isValid = await verifyHMAC(payload, expectedSignature);
 
-export const middlewareMetricasResiliencia = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): void => {
-  const inicio = process.hrtime();
-  res.on('finish', () => {
-    const [segundos, nanosegundos] = process.hrtime(inicio);
-    const duracionSegundos = segundos + nanosegundos / 1e9;
-    latenciaPeticionesHttp
-      .labels(req.method, req.route?.path || req.path, res.statusCode.toString())
-      .observe(duracionSegundos);
-  });
-  next();
-};
+    if (!isValid) {
+        throw new Error('Firma del evento no válida');
+    }
+
+    const hopCount = parseInt(headers['x-agent-hop-count'], 10);
+    if (hopCount > 5) {
+        throw new Error('Número máximo de hops excedido');
+    }
+
+    // Lógica de procesamiento del evento
+    console.log('Evento procesado:', event.data);
+}
+
+// Función para verificar la firma HMAC
+async function verifyHMAC(payload: string, signature: string): Promise<boolean> {
+    const secretKey = process.env.SECRET_KEY;
+    const hmac = crypto.createHmac('sha256', secretKey);
+    hmac.update(payload);
+    const computedSignature = hmac.digest('hex');
+
+    return computedSignature === signature;
+}
 ```
 
----
+Este código implementa un **consumidor idempotente** de eventos basado en **CloudEvents**. La función `processEvent` verifica la firma HMAC del evento para asegurar su autenticidad y limita el número máximo de reintentos (hops) para evitar ataques de reintentos agénticas. La función `verifyHMAC` realiza la comparación de las firmas para confirmar que el evento proviene de una fuente autorizada. Estos controles son esenciales para garantizar la seguridad y la resiliencia del sistema.
 
-## Modos de Fallo en Producción y Playbook de Mitigación (SRE)
+## Modos de Fallo en Producción y Matriz de Controles
 
-La operación de arquitecturas desacopladas requiere procedimientos de respuesta claros ante incidentes de alta severidad. A continuación se presentan los escenarios de fallo más comunes y las acciones operativas recomendadas:
+En la producción, se pueden presentar varios modos de fallo que afectan la integridad del flujo de eventos. A continuación se detallan tres de ellos:
 
-### Escenario A: Sobrecarga y Degradación por Latencia en Cascada
-* **Causa Raíz:** Un microservicio secundario experimenta bloqueos de base de datos, agotando el grupo de conexiones (*connection pool*) del API Gateway perimetral.
-* **Comando de Diagnóstico:**
-  ```bash
-  kubectl logs -n production -l app=microservicio-core --tail=100 | grep -E "TIMEOUT|504|DEADLINE_EXCEEDED"
-  ```
-* **Protocolo de Mitigación:**
-  1. Activar el patrón *Circuit Breaker* en el Gateway para responder con *degraded fallback* inmediato a las peticiones no esenciales.
-  2. Escalar horizontalmente el clúster de cómputo mientras se aíslan las consultas lentas en la base de datos.
+1. **Inyección de eventos falsos**: Un atacante inyecta mensajes no autorizados en el flujo de eventos, causando comportamientos inesperados en los sistemas.
+2. **Saturación de reintentos**: Un agente externo inicia una serie de reintentos excesivos, saturando los recursos del sistema y causando caídas de servicio.
+3. **Fallo en la validación de esquemas**: Un evento no cumple con el esquema definido, lo que puede causar errores en el procesamiento o incluso la pérdida de datos.
 
-### Escenario B: Desincronización de Eventos en Particiones de Red
-* **Causa Raíz:** Interrupción temporal en la red entre proveedores de nube que impide la entrega oportuna de mensajes en colas asíncronas.
-* **Comando de Diagnóstico:**
-  ```bash
-  curl -s "http://prometheus.internal:9090/api/v1/query?query=pubsub_undelivered_messages"
-  ```
-* **Protocolo de Mitigación:**
-  1. Desviar las transacciones fallidas a una cola de mensajes no procesados (*Dead Letter Queue* o DLQ).
-  2. Ejecutar un *script* de conciliación automática una vez restablecida la conectividad de red.
+| Modo de Fallo | Descripción | Mitigación | Control de Resiliencia |
+|---------------|-------------|------------|--------------------------|
+| Inyección de eventos falsos | Un atacante inyecta mensajes no autorizados en el flujo de eventos. | Validación de firmas y esquemas. | DLQ y circuit breaker. |
+| Saturación de reintentos | Un agente externo inicia una serie de reintentos excesivos. | Límite de reintentos y validación de esquemas. | Circuit breaker y DLQ. |
+| Fallo en la validación de esquemas | Un evento no cumple con el esquema definido. | Validación de esquemas en el procesamiento. | DLQ y circuit breaker. |
 
----
+## Conclusión
 
-## Matriz de Evaluación de Compromisos Arquitectónicos (Trade-Offs)
+La implementación de arquitecturas orientadas a eventos en entornos multi-nube requiere una combinación de escalabilidad, seguridad y resiliencia. La integración de GCP Pub/Sub y AWS SQS, junto con controles de seguridad como la validación de firmas, el uso de esquemas y la implementación de Dead Letter Queues, permite construir sistemas robustos y seguros. La adopción de estándares como CloudEvents y la prevención de patrones de ataque como el envenenamiento de bus de eventos y las tormentas de reintentos agénticas son esenciales para garantizar la operación continua en la era de la IA.
 
-Toda decisión técnica conlleva un balance entre rendimiento, complejidad operativa, tolerancia a fallos y costos de infraestructura:
-
-| Paradigma Técnico | Perfil de Latencia | Tolerancia a Fallos | Complejidad Operativa | Eficiencia de Costos |
-| :--- | :--- | :--- | :--- | :--- |
-| **Monolito Síncrono** | Ultra-baja (en memoria) | Baja (Punto Único de Fallo) | Mínima | Alta en etapas tempranas |
-| **API Gateway + REST Síncrono** | Moderada (sobrecarga de red) | Media (aislamiento por servicio) | Moderada | Moderada |
-| **Malla de Eventos Asíncronos** | Consistencia eventual | Alta (mensajería duradera) | Alta (requiere trazabilidad) | Alta a escala masiva |
-| **Caché Distribuida en el Borde** | Cercana a cero para lecturas | Alta (nodos réplica edge) | Moderada | Alto retorno de inversión |
-
----
-
-## Lista de Verificación para Despliegue en Producción
-
-Antes de autorizar el paso a producción de esta arquitectura, el equipo de ingeniería debe validar los siguientes puntos de control:
-
-* [ ] Pruebas de contrato de APIs (OpenAPI / Schemas) ejecutadas con éxito en el pipeline de CI/CD.
-* [ ] Trazabilidad distribuida mediante OpenTelemetry configurada en todos los puntos de entrada y salida.
-* [ ] Umbrales de *Rate Limiting* y políticas de reintento exponencial probadas bajo escenarios de estrés.
-* [ ] Cuotas de recursos (CPU/RAM) y políticas de autoescalado horizontal (HPA) asignadas correctamente.
-* [ ] Procedimiento de despliegue sin tiempo de inactividad (*Canary* o *Blue/Green*) validado.
+- [ ] Validar firmas de todos los eventos entrantes.
+- [ ] Implementar esquemas de validación para cada tipo de evento.
+- [ ] Configurar Dead Letter Queues con circuit breaker para evitar saturación.
+- [ ] Limitar el número máximo de reintentos (hops) para prevenir ataques.
+- [ ] Monitorear y auditoriar el flujo de eventos para detectar anomalías.

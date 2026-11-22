@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Más allá de los Microservicios: Modelado Estratégico de Packaged Business Capabilities (PBCs) en Composable Commerce"
+description: "Descubre cómo modelar PBCs para construir ecosistemas MACH escalables y mantenibles, superando los desafíos de los microservicios en Composable Commerce."
 seo_title: "Modelado de Packaged Business Capabilities (PBCs) en MACH"
 date: 2026-08-16 09:00:00 -0600
 lang: es

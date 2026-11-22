@@ -2,6 +2,7 @@
 lang: en
 layout: post
 title: "CQRS and Event Sourcing: Separating Reads and Writes in Data-Heavy Services"
+description: "This article explains CQRS and Event Sourcing, separating write and read operations in data-heavy microservices to improve performance and scalability."
 seo_title: "CQRS and Event Sourcing: Separating Reads and Writes in Data-Heavy"
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600
@@ -62,11 +63,6 @@ Traditional databases store only the **current state** of an entity (e.g., `Orde
 
 1. **Eventual Consistency**: The read model lags slightly behind the write model (usually milliseconds). Frontend UIs must be designed to accommodate eventual consistency.
 2. **Schema Evolution**: As business logic changes, event schemas evolve. Implement event versioning strategies (e.g., Avro schemas with Schema Registry).
-
-## Conclusion
-
-CQRS and Event Sourcing deliver unprecedented performance, scalability, and auditability for complex, data-heavy systems. By separating write operations from read projections, engineering teams build systems capable of handling massive concurrency.
-
 
 ---
 
@@ -200,3 +196,9 @@ export class OrderReadModelProjector {
 * [ ] Projector workers designed to be strictly idempotent using event IDs and versions.
 * [ ] Event schema registry active in CI/CD to prevent breaking serialization changes.
 * [ ] Projection rebuild runbooks tested in staging environments with production data volume snapshots.
+
+---
+
+## Conclusion
+
+CQRS and Event Sourcing deliver unprecedented performance, scalability, and auditability for complex, data-heavy systems. By separating write operations from read projections, engineering teams build systems capable of handling massive concurrency.

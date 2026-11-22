@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Mitigación de Vendor Lock-in en el Ecosistema MACH: Estrategias de Salida, Abstracción y Gobernanza SaaS"
+description: "Descubre estrategias para evitar el Vendor Lock-in en ecosistemas MACH, garantizando libertad técnica y migrabilidad en un mundo SaaS."
 seo_title: "Mitigación de Vendor Lock-in en el Ecosistema MACH"
 date: 2026-09-18 09:00:00 -0600
 lang: es

@@ -1,7 +1,7 @@
 ---
 title: Glossary
 icon: fas fa-book
-order: 6
+order: 7
 no_ads: true
 sitemap: false
 ---

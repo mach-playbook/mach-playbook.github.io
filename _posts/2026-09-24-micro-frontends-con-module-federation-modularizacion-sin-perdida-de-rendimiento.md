@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Métricas Letales y Fugas de Memoria en Micro-Frontends: Arquitectura de Module Federation a Escala Enterprise"
+description: "La plataforma de comercio electrónico sufrió una degradación en LCP debido a fugas de memoria y redundancia en micro-frontends con Module Federation."
 seo_title: "Métricas Letales y Fugas de Memoria en Micro-Frontends"
 date: 2026-09-24 09:00:00 -0600
 lang: es
@@ -17,7 +18,7 @@ Implementar arquitecturas desacopladas en el cliente sin un gobierno estricto de
 
 ---
 
-### Topología de Carga Dinámica y Resolución de Dependencias en Runtime
+## Topología de Carga Dinámica y Resolución de Dependencias en Runtime
 
 Para evitar que los micro-frontends compitan por los recursos del navegador, es imperativo establecer un plano de control de dependencias singleton. La arquitectura debe garantizar que las librerías compartidas (como `react`, `react-dom` o design systems corporativos) se resuelvan desde un contenedor host centralizado o un proveedor optimizado en el borde (*Edge*), evitando múltiples instancias del framework en memoria.
 
@@ -49,7 +50,7 @@ Este flujo de resolución evita la duplicación de código mediante el uso de di
 
 ---
 
-### Configuración de Producción: Webpack 5 Module Federation con Singletons Forzados
+## Configuración de Producción: Webpack 5 Module Federation con Singletons Forzados
 
 Una configuración enterprise requiere la parametrización estricta de la propiedad `shared`. Configurar `eager: true` en librerías críticas dentro del host y `singleton: true` con validación de versiones semánticas (`requiredVersion`) previene errores de hooks de React y duplicación de contextos.
 
@@ -131,7 +132,7 @@ module.exports = {
 
 ---
 
-### Aislamiento de Errores y Límites de Carga en React
+## Aislamiento de Errores y Límites de Carga en React
 
 Un fallo en la red o un error de ejecución en un micro-frontend no debe comprometer la experiencia completa del usuario (*Blast Radius Control*). La integración debe realizarse envolviendo los componentes federados en *Error Boundaries* robustos y cargadores dinámicos asíncronos (`React.lazy`).
 
@@ -191,7 +192,7 @@ export const SafeFederatedModule: React.FC<FederatedComponentProps> = ({
 
 ---
 
-### Trade-Offs Arquitectónicos: Monolito Frontend vs. Module Federation vs. Iframe Integration
+## Trade-Offs Arquitectónicos: Monolito Frontend vs. Module Federation vs. Iframe Integration
 
 | Dimensión | Monolito Frontend Tradicional | Module Federation (Micro-Frontends) | Integración por Iframes |
 | :--- | :--- | :--- | :--- |
@@ -203,7 +204,7 @@ export const SafeFederatedModule: React.FC<FederatedComponentProps> = ({
 
 ---
 
-### Modos de Fallo Comunes y Estrategias de Mitigación
+## Modos de Fallo Comunes y Estrategias de Mitigación
 
 1. **Incompatibilidad de Versiones de Dependencias Compartidas (Runtime Version Mismatch)**
    * *Síntoma:* Excepciones de tipo `Invalid Hook Call` o fallos en la resolución de contextos globales en producción.
@@ -217,7 +218,7 @@ export const SafeFederatedModule: React.FC<FederatedComponentProps> = ({
 
 ---
 
-### Conclusión y Checklist de Implementación para Ingeniería
+## Conclusión y Checklist de Implementación para Ingeniería
 
 La adopción de Module Federation en arquitecturas MACH y Composable Commerce no debe abordarse como un mero experimento de empaquetado, sino como una iniciativa de plataforma de ingeniería que exige estrictas políticas de gobernanza. Para garantizar que la modularización no degrade el rendimiento, los equipos de desarrollo deben certificar los siguientes puntos antes de liberar a producción:
 

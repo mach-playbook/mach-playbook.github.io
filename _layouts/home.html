@@ -9,6 +9,9 @@ layout: default
 {% assign es_posts_count = all_posts | where: 'lang', 'es' | size %}
 {% assign en_posts_count = all_posts_count | minus: es_posts_count %}
 
+<!-- Home Page Semantic H1 Heading (Single H1 for Accessibility & SEO) -->
+<h1 class="home-hero-heading h5 fw-semibold mb-3" data-i18n-es="Guías de Arquitectura MACH, Cloud-Native y Seguridad en la Era de la IA" data-i18n-en="MACH Architecture, Cloud-Native &amp; AI-Era Security Engineering Guides">Guías de Arquitectura MACH, Cloud-Native y Seguridad en la Era de la IA</h1>
+
 <!-- Language Filter Bar -->
 <div id="home-lang-filter-bar" class="d-flex align-items-center justify-content-between mb-4 px-1 pb-2 border-bottom">
   <div class="d-flex align-items-center gap-2">
@@ -136,7 +139,7 @@ layout: default
 
         <div class="col-md-{{ card_body_col }}">
           <div class="card-body d-flex flex-column">
-            <h1 class="card-title my-2 mt-md-0">{{ post.title }}</h1>
+            <h2 class="card-title my-2 mt-md-0">{{ post.title }}</h2>
 
             <div class="card-text content mt-0 mb-3">
               <p>{% include post-summary.html %}</p>
@@ -231,7 +234,15 @@ layout: default
   <div class="d-flex justify-content-center flex-wrap gap-2">
     <a href="{{ '/archives/' | relative_url }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
       <i class="fas fa-archive me-1"></i>
-      <span data-i18n-es="Ver todos los artículos (100+ guías)" data-i18n-en="View all articles (100+ guides)">Ver todos los artículos (100+ guías)</span>
+      <span data-i18n-es="Ver todos los artículos ({{ all_posts_count }} guías)" data-i18n-en="View all articles ({{ all_posts_count }} guides)">Ver todos los artículos ({{ all_posts_count }} guías)</span>
+    </a>
+    <a href="{{ '/playbooks/' | relative_url }}" class="btn btn-outline-info btn-sm rounded-pill px-3">
+      <i class="fas fa-route me-1"></i>
+      <span data-i18n-es="Rutas de Aprendizaje" data-i18n-en="Learning Playbooks">Rutas de Aprendizaje</span>
+    </a>
+    <a href="{{ '/tools/' | relative_url }}" class="btn btn-outline-success btn-sm rounded-pill px-3">
+      <i class="fas fa-calculator me-1"></i>
+      <span data-i18n-es="Herramientas Interactivas" data-i18n-en="Interactive Tools">Herramientas Interactivas</span>
     </a>
     <a href="{{ '/categories/' | relative_url }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
       <i class="fas fa-folder me-1"></i>

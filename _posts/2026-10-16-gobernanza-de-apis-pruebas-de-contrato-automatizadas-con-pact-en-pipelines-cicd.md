@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Rotura Silenciosa en Producción: Mitigación de Despliegues Acoplados mediante Pruebas de Contrato con Pact y Can Broker"
+description: "La rotura silenciosa en producción se debe a la falta de pruebas de contrato entre microservicios, exponiendo la necesidad de herramientas como Pact y Can."
 seo_title: "Rotura Silenciosa en Producción"
 date: 2026-10-16 09:00:00 -0600
 lang: es

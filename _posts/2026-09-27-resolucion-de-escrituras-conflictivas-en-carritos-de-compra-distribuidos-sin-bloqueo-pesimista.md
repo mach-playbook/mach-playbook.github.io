@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Resolución de Escrituras Conflictivas en Carritos de Compra Distribuidos sin Bloqueo Pesimista"
+description: "Optimiza la sincronización de carritos distribuidos sin bloqueo pesimista para evitar colapsos en altos tráficos y garantizar latencia baja en sistemas."
 seo_title: "Resolución de Escrituras Conflictivas en Carritos de Compra"
 date: 2026-09-27 09:00:00 -0600
 lang: es

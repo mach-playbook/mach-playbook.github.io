@@ -9,9 +9,12 @@ Validates:
 5. Zero duplicates across 65+ articles.
 """
 
+import glob
+import json
 import os
 import re
 import sys
+import xml.etree.ElementTree as ET
 from bs4 import BeautifulSoup
 
 def main():
@@ -28,7 +31,7 @@ def main():
     passes = 0
 
     # 1. Check static tab pages
-    tabs = ["about", "contact", "terms", "privacy", "resources", "glossary"]
+    tabs = ["about", "contact", "terms", "privacy", "resources", "glossary", "playbooks"]
     raw_markdown_patterns = [
         r"(?:^|\s)#{1,4}\s+[A-Za-z0-9ÁÉÍÓÚáéíóúÑñ]",  # Raw markdown headings like "# Title"
         r"\*\*[A-Za-z0-9ÁÉÍÓÚáéíóúÑñ].*?\*\*",         # Raw markdown bold like "**Bold**"
@@ -258,6 +261,69 @@ def main():
             passes += 1
         else:
             failures.append(f"FAIL: _site/{static_asset} is missing or empty!")
+
+        # 9. Validate Home single H1 + card H2 hierarchy, sitemap-posts.xml, JSON-LD, and zero Giscus
+        h1_tags = home_soup.find_all("h1")
+        h2_cards = home_soup.select("#post-list h2.card-title")
+        if len(h1_tags) == 1 and len(h2_cards) >= 10:
+            print(f"[PASS] Accessibility/SEO Heading Hierarchy: Home has exactly 1 <h1> and {len(h2_cards)} <h2> cards")
+            passes += 1
+        else:
+            failures.append(f"FAIL: Home heading hierarchy invalid (h1 count={len(h1_tags)}, h2 cards={len(h2_cards)})!")
+
+    # Secondary Posts Sitemap Check
+    posts_sm = os.path.join(site_dir, "sitemap-posts.xml")
+    if not os.path.exists(posts_sm):
+        failures.append("FAIL: _site/sitemap-posts.xml is missing!")
+    else:
+        try:
+            sm_tree = ET.parse(posts_sm)
+            ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+            sm_locs = sm_tree.getroot().findall(f"{ns}url")
+            if len(sm_locs) >= 155:
+                print(f"[PASS] Secondary Sitemap: _site/sitemap-posts.xml valid XML with {len(sm_locs)} URLs")
+                passes += 1
+            else:
+                failures.append(f"FAIL: _site/sitemap-posts.xml has only {len(sm_locs)} URLs (< 155)!")
+        except Exception as exc:
+            failures.append(f"FAIL: _site/sitemap-posts.xml XML parse error: {exc}")
+
+    # Rich JSON-LD Structured Data & Zero Broken Giscus Script Verification
+    sample_post_html = post_html_files[0] if post_html_files else None
+    jsonld_targets = [
+        ("tools", os.path.join(site_dir, "tools", "index.html"), "SoftwareApplication"),
+        ("playbooks", os.path.join(site_dir, "playbooks", "index.html"), "ItemList"),
+    ]
+    if sample_post_html:
+        jsonld_targets.append(("sample post", sample_post_html, "TechArticle"))
+
+    for label, p_file, expected_type in jsonld_targets:
+        if not os.path.exists(p_file):
+            failures.append(f"FAIL: JSON-LD target missing: {p_file}")
+            continue
+        with open(p_file, "r", encoding="utf-8") as f:
+            p_raw = f.read()
+        p_soup = BeautifulSoup(p_raw, "html.parser")
+        ld_scripts = p_soup.find_all("script", type="application/ld+json")
+        found_expected = False
+        for s_tag in ld_scripts:
+            try:
+                parsed = json.loads(s_tag.string or "{}")
+                if expected_type in json.dumps(parsed):
+                    found_expected = True
+            except Exception as exc:
+                failures.append(f"FAIL: Invalid JSON-LD syntax on {label}: {exc}")
+        if found_expected:
+            print(f"[PASS] Rich Structured Data: Valid JSON-LD ({expected_type}) verified on {label}")
+            passes += 1
+        else:
+            failures.append(f"FAIL: Expected JSON-LD '{expected_type}' missing on {label}!")
+
+        if label == "sample post" and ("giscus.app" in p_raw or 'id="giscus"' in p_raw):
+            failures.append("FAIL: Broken giscus embed detected in built post HTML!")
+        elif label == "sample post":
+            print("[PASS] Clean Post Rendering: Zero broken Giscus widget scripts detected")
+            passes += 1
 
     print("-" * 60)
     if failures:

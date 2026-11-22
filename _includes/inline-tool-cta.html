@@ -1,0 +1,73 @@
+{%- comment -%}
+  Contextual Inline Tool Micro-Widget: maps post category/tags to the most relevant calculator on /tools/
+{%- endcomment -%}
+{%- assign p_lang = page.lang | default: 'en' -%}
+{%- assign cats_str = page.categories | join: ',' | downcase -%}
+{%- assign tags_str = page.tags | join: ',' | downcase -%}
+
+{%- if cats_str contains 'api' or tags_str contains 'openapi' or tags_str contains 'mcp' or tags_str contains 'ai' or cats_str contains 'security' -%}
+  {%- assign tool_anchor = '/tools/#mcp-openapi-linter-app' -%}
+  {%- assign tool_icon = 'fas fa-shield-alt' -%}
+  {%- if p_lang == 'es' -%}
+    {%- assign tool_title = 'Validador de Seguridad OpenAPI 3.1 / MCP (OWASP LLM 2025)' -%}
+    {%- assign tool_desc = 'Audita tus esquemas API y herramientas MCP frente a Tool Poisoning, ForcedLeak y Excessive Agency, y genera contratos Pact al instante.' -%}
+    {%- assign tool_cta = 'Abrir Linter Interactivo' -%}
+  {%- else -%}
+    {%- assign tool_title = 'OpenAPI 3.1 / MCP Security Linter (OWASP LLM 2025)' -%}
+    {%- assign tool_desc = 'Audit your API schemas and MCP tools against Tool Poisoning, ForcedLeak, and Excessive Agency, and generate TypeScript Pact tests instantly.' -%}
+    {%- assign tool_cta = 'Launch Interactive Linter' -%}
+  {%- endif -%}
+{%- elsif cats_str contains 'data' or tags_str contains 'kafka' or tags_str contains 'cdc' or tags_str contains 'sharding' or tags_str contains 'database' -%}
+  {%- assign tool_anchor = '/tools/#outbox-cdc-sizer-app' -%}
+  {%- assign tool_icon = 'fas fa-database' -%}
+  {%- if p_lang == 'es' -%}
+    {%- assign tool_title = 'Dimensionador Transactional Outbox + CDC (Debezium/Kafka)' -%}
+    {%- assign tool_desc = 'Calcula amplificación WAL, particiones Kafka, shards óptimos y genera configuración JSON lista para Debezium PostgreSQL.' -%}
+    {%- assign tool_cta = 'Dimensionar Pipeline' -%}
+  {%- else -%}
+    {%- assign tool_title = 'Transactional Outbox + CDC (Debezium/Kafka) Sizer' -%}
+    {%- assign tool_desc = 'Estimate WAL write amplification, Kafka partitions, shard distribution, and export production-ready Debezium PostgreSQL configs.' -%}
+    {%- assign tool_cta = 'Launch CDC Sizer' -%}
+  {%- endif -%}
+{%- elsif cats_str contains 'devops' or tags_str contains 'sla' or tags_str contains 'finops' or tags_str contains 'resilience' -%}
+  {%- assign tool_anchor = '/tools/#sla-error-budget-app' -%}
+  {%- assign tool_icon = 'fas fa-heartbeat' -%}
+  {%- if p_lang == 'es' -%}
+    {%- assign tool_title = 'Calculadora de SLA Compuesto y Error Budget Multi-SaaS + IA' -%}
+    {%- assign tool_desc = 'Calcula disponibilidad serial real, Error Budget mensual en minutos, burn rate alerts y riesgo de amplificación de reintentos agénticos.' -%}
+    {%- assign tool_cta = 'Calcular SLA Compuesto' -%}
+  {%- else -%}
+    {%- assign tool_title = 'Composite Multi-SaaS SLA & AI Retry Risk Calculator' -%}
+    {%- assign tool_desc = 'Compute serial compound availability, monthly Error Budgets, fast-burn alert thresholds, and autonomous AI agent retry amplification.' -%}
+    {%- assign tool_cta = 'Calculate Composite SLA' -%}
+  {%- endif -%}
+{%- else -%}
+  {%- assign tool_anchor = '/tools/#mach-calculator-app' -%}
+  {%- assign tool_icon = 'fas fa-calculator' -%}
+  {%- if p_lang == 'es' -%}
+    {%- assign tool_title = 'Evaluador de Madurez MACH y Simulador TCO/Latencia' -%}
+    {%- assign tool_desc = 'Evalúa el nivel de madurez de tu plataforma (0-100 pts) y compara latencia P99 y costos entre Monolito, MACH y Serverless.' -%}
+    {%- assign tool_cta = 'Evaluar Arquitectura' -%}
+  {%- else -%}
+    {%- assign tool_title = 'MACH Maturity Assessment & TCO/P99 Simulator' -%}
+    {%- assign tool_desc = 'Score your architecture readiness (0-100 pts) and compare P99 latency and monthly TCO across Monolith, MACH, and Serverless.' -%}
+    {%- assign tool_cta = 'Run Assessment' -%}
+  {%- endif -%}
+{%- endif -%}
+
+<aside class="card my-4 p-3 border rounded-3 shadow-sm" style="background: rgba(59, 130, 246, 0.06); border-left: 4px solid #3b82f6 !important;">
+  <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3">
+    <div class="d-flex align-items-start gap-3">
+      <div class="text-primary fs-4 mt-1 flex-shrink-0">
+        <i class="{{ tool_icon }}"></i>
+      </div>
+      <div>
+        <div class="fw-bold small">{{ tool_title }}</div>
+        <p class="small text-muted mb-0">{{ tool_desc }}</p>
+      </div>
+    </div>
+    <a href="{{ tool_anchor | relative_url }}" class="btn btn-sm btn-primary text-nowrap flex-shrink-0">
+      {{ tool_cta }} &rarr;
+    </a>
+  </div>
+</aside>

@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Orquestación de CMS Headless Multi-Tenant en E-Commerce Global: Estrategias de Federación y Gobierno de Datos"
+description: "Optimiza la orquestación de CMS Headless Multi-Tenant en e-commerce global con estrategias de federación y gobierno de datos para mejorar la escalabilidad."
 seo_title: "Orquestación de CMS Headless Multi-Tenant en E-Commerce Global"
 date: 2026-09-05 09:00:00 -0600
 lang: es

@@ -2,7 +2,8 @@
 mermaid: true
 layout: post
 title: "Descargando la CPU del SSR: Optimización de Imágenes al Vuelo con Cloudflare Images y Next.js a Escala Enterprise"
-seo_title: "Descargando la CPU del SSR: Optimización de Imágenes al Vuelo con"
+description: "Optimiza imágenes en tiempo real con Cloudflare Images y Next.js para evitar colapsos de CPU en escenarios de alta demanda."
+seo_title: "Descargando la CPU del SSR: Optimización de Imágenes al Vuelo"
 date: 2026-10-19 09:00:00 -0600
 lang: es
 categories: [Headless & Frontend]

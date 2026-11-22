@@ -2,6 +2,7 @@
 lang: en
 layout: post
 title: "Case Study: How Nike Scaled with MACH — Flash Sales, Global Storefronts, Independent Services"
+description: "Nike scaled global flash sales and independent storefronts using MACH architecture, overcoming legacy monolith bottlenecks with microservices."
 seo_title: "Case Study: How Nike Scaled with MACH"
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600

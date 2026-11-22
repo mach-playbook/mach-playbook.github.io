@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Arquitectura de Estado y Estrategias Offline-First: Resiliencia en PWAs de Escala Enterprise"
+description: "La arquitectura Offline-First es clave para la resiliencia de PWAs en escala enterprise, garantizando la persistencia del estado y la experiencia del."
 seo_title: "Arquitectura de Estado y Estrategias Offline-First"
 date: 2026-08-15 09:00:00 -0600
 lang: es

@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Latencia de Borde y Consistencia de Localización: Resolviendo el Cuello de Botella de i18n en Arquitecturas Composable Globales"
+description: "Optimiza la internacionalización en arquitecturas composable globales para mejorar el rendimiento y la conversión en múltiples mercados."
 seo_title: "Latencia de Borde y Consistencia de Localización"
 date: 2026-10-13 09:00:00 -0600
 lang: es

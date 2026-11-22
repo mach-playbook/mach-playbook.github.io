@@ -2,6 +2,7 @@
 lang: en
 layout: post
 title: "Video Review: Configuring Your Service Mesh — Gateway API and Routing in Practice"
+description: "Explore how the Kubernetes Gateway API addresses Ingress limitations, enabling efficient routing with Istio, Linkerd, and Cilium in modern service meshes."
 seo_title: "Video Review: Configuring Your Service Mesh"
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600

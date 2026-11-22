@@ -2,7 +2,8 @@
 mermaid: true
 layout: post
 title: "Gestión de Inventario en Tiempo Real y Consistencia Distribuida en Composable Commerce"
-seo_title: "Gestión de Inventario en Tiempo Real y Consistencia Distribuida en"
+description: "Gestión de inventario en tiempo real y consistencia distribuida en Composable Commerce para evitar sobreventas y garantizar precisión en transacciones."
+seo_title: "Gestión de Inventario en Tiempo Real y Consistencia Distribuida"
 date: 2026-09-22 09:00:00 -0600
 lang: es
 categories: [Data Engineering]

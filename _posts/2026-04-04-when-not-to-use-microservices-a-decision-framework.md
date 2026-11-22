@@ -2,6 +2,7 @@
 lang: en
 layout: post
 title: "When NOT to Use Microservices: A Decision Framework"
+description: "Avoid microservices in early-stage startups, unstable domains, or small teams—opt for monoliths or moduliths with this decision framework."
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600
 categories: [Microservicios]
@@ -72,11 +73,6 @@ A **Modular Monolith** is a single deployable application artifact whose interna
 - **Low Latency**: Module communication occurs in-memory via CPU calls (sub-microsecond execution, zero network overhead).
 - **ACID Transactions**: Enables standard database transactions across modules while keeping data models logically separated.
 - **Easy Future Migration**: If a specific module (e.g., `Payment Module`) eventually requires dedicated scaling, its strict package boundaries make it trivial to extract into an independent microservice later.
-
-## Conclusion
-
-Architecture should serve business goals, not technological trends. Start with a clean, well-structured Modular Monolith. Earn the right to adopt microservices by growing your engineering team, maturing your platform infrastructure, and establishing clear business domain boundaries.
-
 
 ---
 
@@ -195,3 +191,9 @@ export class ModulithEventBus {
 * [ ] Cross-module interactions executed via public interfaces or in-memory event buses.
 * [ ] Database schemas segregated per module within the shared database instance.
 * [ ] Clean extraction path verified: modules designed so they can be isolated into microservices if needed.
+
+---
+
+## Conclusion
+
+Architecture should serve business goals, not technological trends. Start with a clean, well-structured Modular Monolith. Earn the right to adopt microservices by growing your engineering team, maturing your platform infrastructure, and establishing clear business domain boundaries.

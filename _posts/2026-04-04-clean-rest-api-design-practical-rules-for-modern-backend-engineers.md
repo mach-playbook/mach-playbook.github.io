@@ -2,6 +2,7 @@
 lang: en
 layout: post
 title: "Clean REST API Design: Practical Rules for Modern Backend Engineers"
+description: "Master clean REST API design with practical rules for modern backend engineers, focusing on URL conventions, HTTP status codes, and error formatting."
 seo_title: "Clean REST API Design: Practical Rules for Backend Engineers"
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600
@@ -73,11 +74,6 @@ Adopt the **RFC 7807 Problem Details** standard for error responses:
   ]
 }
 ```
-
-## Conclusion
-
-Clean REST API design requires discipline: noun-based resources, proper HTTP verbs, standard status codes, and RFC 7807 error formatting. Following these principles ensures your APIs are intuitive, maintainable, and developer-friendly.
-
 
 ---
 
@@ -202,3 +198,9 @@ export const listOrdersHandler = async (req: Request, res: Response): Promise<vo
 * [ ] Error responses serialized strictly according to RFC 7807 Problem Details.
 * [ ] Keyset or cursor-based pagination enforced on all high-cardinality collections.
 * [ ] Idempotent operations (PUT, DELETE) safely retryable using `X-Idempotency-Key` headers.
+
+---
+
+## Conclusion
+
+Clean REST API design requires discipline: noun-based resources, proper HTTP verbs, standard status codes, and RFC 7807 error formatting. Following these principles ensures your APIs are intuitive, maintainable, and developer-friendly.

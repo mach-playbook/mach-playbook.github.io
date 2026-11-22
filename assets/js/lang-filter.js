@@ -16,6 +16,8 @@
     'tags': { es: 'Etiquetas', en: 'Tags' },
     'archives': { es: 'Archivo', en: 'Archives' },
     'resources': { es: 'Recursos', en: 'Resources' },
+    'tools': { es: 'Herramientas', en: 'Tools' },
+    'playbooks': { es: 'Rutas', en: 'Playbooks' },
     'glossary': { es: 'Glosario', en: 'Glossary' },
     'about': { es: 'Acerca de', en: 'About' },
     'contact': { es: 'Contacto', en: 'Contact' },
@@ -121,7 +123,7 @@
             imgHtml +
             '<div class="col-md-' + bodyCol + '">' +
               '<div class="card-body d-flex flex-column">' +
-                '<h1 class="card-title my-2 mt-md-0">' + post.title + '</h1>' +
+                '<h2 class="card-title my-2 mt-md-0">' + post.title + '</h2>' +
                 '<div class="card-text content mt-0 mb-3"><p>' + (post.summary || '') + '</p></div>' +
                 '<div class="post-meta flex-grow-1 d-flex align-items-end">' +
                   '<div class="me-auto">' +

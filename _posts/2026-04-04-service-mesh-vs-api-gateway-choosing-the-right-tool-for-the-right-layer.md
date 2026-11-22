@@ -2,6 +2,7 @@
 lang: en
 layout: post
 title: "Service Mesh vs. API Gateway: Choosing the Right Tool for the Right Layer"
+description: "Explore the differences between Service Mesh and API Gateway, and how to choose the right tool for managing North-South and East-West traffic."
 seo_title: "Service Mesh vs. API Gateway"
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600
@@ -79,11 +80,6 @@ In enterprise production environments, combining an API Gateway and a Service Me
 1. **Edge Entry**: External requests hit the **API Gateway**, which validates OAuth 2.0 tokens, applies client rate limits, and strips sensitive internal headers.
 2. **Cluster Routing**: The API Gateway forwards validated requests to the ingress edge of the **Service Mesh**.
 3. **Internal Execution**: The Service Mesh routes the request across internal microservices using mTLS encryption and telemetry logging.
-
-## Conclusion
-
-Rather than competing technologies, API Gateways and Service Meshes complement each other. Use an API Gateway to govern external client access and commercialize APIs; deploy a Service Mesh to secure, observe, and manage internal microservice communication.
-
 
 ---
 
@@ -190,3 +186,9 @@ spec:
 * [ ] Layer 7 AuthorizationPolicies prevent unauthorized pods from querying sensitive databases or APIs.
 * [ ] Internal services expose plaintext HTTP on localhost; sidecar manages encryption transparently.
 * [ ] End-to-end distributed tracing spans bridge North-South gateway hops to East-West mesh spans.
+
+---
+
+## Conclusion
+
+Rather than competing technologies, API Gateways and Service Meshes complement each other. Use an API Gateway to govern external client access and commercialize APIs; deploy a Service Mesh to secure, observe, and manage internal microservice communication.

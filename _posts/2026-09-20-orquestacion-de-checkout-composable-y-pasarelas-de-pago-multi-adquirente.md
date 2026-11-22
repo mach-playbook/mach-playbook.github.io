@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Orquestación de Checkout Composable: Estrategias Multi-Adquirente para Resiliencia y Optimización de Costos en Escala Enterprise"
+description: "Optimiza tu checkout con estrategias multi-adquirente y resiliencia operativa en escala enterprise mediante orquestación de pagos inteligente."
 seo_title: "Orquestación de Checkout Composable"
 date: 2026-09-20 09:00:00 -0600
 lang: es

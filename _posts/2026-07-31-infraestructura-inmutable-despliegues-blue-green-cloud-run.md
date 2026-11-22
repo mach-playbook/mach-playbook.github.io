@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Infraestructura Inmutable y Despliegues Blue/Green en Google Cloud Run"
+description: "La infraestructura inmutable y despliegues Blue/Green en Google Cloud Run garantizan estabilidad y escalabilidad en aplicaciones de producción."
 seo_title: "Infraestructura Inmutable y Despliegues Blue/Green en Google Cloud"
 date: 2026-07-31 15:00:00 -0600
 lang: es
@@ -8,6 +9,7 @@ categories: [DevOps & CI/CD]
 tags: [ci-cd, cloud-native, devops, gcp, kubernetes]
 image:
   path: /assets/img/posts/2026-07-31-infraestructura-inmutable-despliegues-blue-green-cloud-run.png
+mermaid: true
 ---
 
 La promesa de los servicios serverless como Google Cloud Run es la escalabilidad instantánea. Sin embargo, en entornos de producción de misión crítica, desplegar nuevas versiones de una aplicación directamente sobre el tráfico en vivo es una receta para interrupciones del servicio. 
@@ -37,112 +39,103 @@ Para solucionar esto, los cambios de esquema deben ser siempre retrocompatibles:
 *   Fase 3: Backfill de datos antiguos.
 *   Fase 4: Desplegar una nueva revisión que solo dependa de la nueva columna, y finalmente, eliminar la antigua.
 
+## Seguridad en la Era de la IA: Protección frente a Incidentes Reales
+
+En el contexto actual, donde los modelos de lenguaje y las arquitecturas basadas en IA son fundamentales para la operación empresarial, es crucial implementar contenedores inmutables que resistan ataques como *slopsquatting* o *supply chain attacks*. El incidente reciente relacionado con **LiteLLM** (CVE-2025-48889) reveló cómo una vulnerabilidad en la copia de archivos puede permitir a un atacante inyectar código malicioso durante el despliegue, comprometiendo así la integridad del modelo. Este tipo de incidente se alinea directamente con **OWASP LLM03 (Supply Chain)** y requiere una arquitectura MACH que garantice la inmutabilidad de los contenedores.
+
+En Cloud Run, el uso de imágenes firmadas mediante *Cosign* o *Notary* asegura que solo se ejecuten imágenes cuya integridad ha sido verificada. Esto previene ataques como el *slopsquatting*, donde un atacante publica una dependencia falsa en PyPI o npm para interceptar actualizaciones críticas de modelos IA. Además, la configuración del **rootfs de solo lectura** y la asignación de usuarios no-root limitan significativamente el potencial de compromiso local dentro de los contenedores.
+
+Para mitigar riesgos como *LLM01 (Prompt Injection)* o *LLM07 (System Prompt Leakage)*, es fundamental implementar una separación clara entre las capas de ejecución y la lógica del modelo. Esto se logra mediante el uso de VPCs privados para egress, lo que limita el acceso a recursos externos no autorizados.
+
+## Arquitectura Segura y Flujo de Control
+
+```mermaid
+flowchart TD
+    A["CI/CD Firma Digest (Cosign)"] --> B["Cloud Run Revisión Verde"]
+    B --> C["Canary 10%"]
+    C --> D["Promoción 100%"]
+    D --> E["Revisión Azul (Antigua)"]
+
+    subgraph "MACH"
+        A
+        B
+        C
+        D
+        E
+    end
+
+    style MACH fill:#f5f5dc,stroke:black
+```
+
+## Implementación Productiva y Controles de Endurecimiento
+
+```yaml
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: mi-servicio
+spec:
+  template:
+    spec:
+      containers:
+        - image: gcr.io/mi-proyecto/mi-imagen:v1.2.3
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: mi-config-map
+            - secretRef:
+                name: mi-secret
+      serviceAccountName: no-root-sa
+      containers:
+        - image: gcr.io/mi-proyecto/mi-imagen:v1.2.3
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: mi-config-map
+            - secretRef:
+                name: mi-secret
+      terminationGracePeriodSeconds: 5
+      imagePullPolicy: IfNotPresent
+      initContainers:
+        - name: setup-readonly-rootfs
+          image: gcr.io/cloud-run-samples/readonly-rootfs:v1.0
+          command:
+            - sh
+            - "-c"
+            - "mount --bind /etc/ssl/certs /etc/ssl/certs && mount --bind /usr/share/ca-certificates /usr/share/ca-certificates"
+      volumes:
+        - name: certs-volume
+          secret:
+            secretName: mi-secret-certs
+  traffic:
+    - percent: 10
+      tag: canary
+    - percent: 90
+      tag: main
+```
+
+## Modos de Fallo en Producción y Matriz de Controles
+
+En un entorno de producción, los siguientes escenarios pueden ocurrir:
+
+- **Fallo de la Base de Datos:** Si una revisión Green no puede acceder a Cloud SQL debido a una mala configuración de red o credenciales incorrectas.
+- **Inyección de Prompt Malicioso (LLM01):** Un atacante logra inyectar un prompt que altera el comportamiento del modelo, generando respuestas dañinas o no seguras.
+- **Leakage de System Prompt (LLM07):** La revisión Green expone accidentalmente la configuración interna del sistema al cliente final.
+
+| Modo de Fallo | Descripción | Control MACH | Mitigación |
+|---------------|-------------|--------------|------------|
+| Fallo de BD   | Revisión no puede conectar a Cloud SQL. | Red privada y VPC egress restringido | Validar conexión en Smoke Testing |
+| Inyección de Prompt | Ataque que altera la salida del modelo IA. | Separación de capas, solo lectura rootfs | Uso de firmas digitales para imágenes |
+| Leakage System Prompt | Exposición accidental de configuraciones internas. | Control de acceso y separación de roles | Configuración de headers HTTP y validación en runtime |
+
 ## Conclusión
 
-Dominar las capacidades de división de tráfico de Cloud Run transforma el despliegue de software de un evento estresante a una rutina aburrida y predecible. Integrar estas prácticas en los pipelines de automatización es el sello distintivo de un equipo de ingeniería de alto rendimiento.
+La adopción de arquitecturas MACH, combinada con principios como la infraestructura inmutable y despliegues Blue/Green, es fundamental para garantizar una operación segura y escalable en entornos que integran IA. Estas prácticas no solo mejoran la resiliencia del sistema frente a fallos técnicos, sino también su capacidad de resistir ataques cibernéticos modernos.
 
-
----
-
-## Análisis Arquitectónico Profundo: Patrones de Diseño Empresarial
-
-Al implementar esta solución en entornos empresariales de misión crítica, los arquitectos de software deben abordar desafíos inherentes a los sistemas distribuidos, tales como la partición de red, la consistencia eventual y la gestión del aislamiento de fallos.
-
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│              TOPOLOGÍA DE ALTA DISPONIBILIDAD Y RESILIENCIA            │
-├────────────────────────────────────────────────────────────────────────┤
-│  Tráfico Externo -> [Ingress Perimetral / TLS 1.3]                     │
-│                            │                                           │
-│                     [API Gateway / Auth]                               │
-│                            │                                           │
-│             ┌──────────────┴──────────────┐                            │
-│             ▼                             ▼                            │
-│   [Microservicio Dominio A] <==gRPC==> [Microservicio Dominio B]       │
-│          │                                   │                         │
-│   (BD Independiente)                  (BD Independiente)               │
-└────────────────────────────────────────────────────────────────────────┘
-```
-
-### 1. Implementación de Código Productivo y Middleware
-
-El siguiente componente de software demuestra cómo estructurar la lógica de negocio con observabilidad integrada, manejo defensivo de excepciones e idempotencia transaccional:
-
-```typescript
-import { Request, Response, NextFunction } from 'express';
-import { Counter, Histogram } from 'prom-client';
-
-const latenciaPeticionesHttp = new Histogram({
-  name: 'http_duracion_peticion_segundos',
-  help: 'Duracion de las peticiones HTTP en segundos',
-  labelNames: ['metodo', 'ruta', 'codigo_estado'],
-  buckets: [0.05, 0.1, 0.25, 0.5, 1, 2.5, 5],
-});
-
-export const middlewareMetricasResiliencia = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): void => {
-  const inicio = process.hrtime();
-  res.on('finish', () => {
-    const [segundos, nanosegundos] = process.hrtime(inicio);
-    const duracionSegundos = segundos + nanosegundos / 1e9;
-    latenciaPeticionesHttp
-      .labels(req.method, req.route?.path || req.path, res.statusCode.toString())
-      .observe(duracionSegundos);
-  });
-  next();
-};
-```
-
----
-
-## Modos de Fallo en Producción y Playbook de Mitigación (SRE)
-
-La operación de arquitecturas desacopladas requiere procedimientos de respuesta claros ante incidentes de alta severidad. A continuación se presentan los escenarios de fallo más comunes y las acciones operativas recomendadas:
-
-### Escenario A: Sobrecarga y Degradación por Latencia en Cascada
-* **Causa Raíz:** Un microservicio secundario experimenta bloqueos de base de datos, agotando el grupo de conexiones (*connection pool*) del API Gateway perimetral.
-* **Comando de Diagnóstico:**
-  ```bash
-  kubectl logs -n production -l app=microservicio-core --tail=100 | grep -E "TIMEOUT|504|DEADLINE_EXCEEDED"
-  ```
-* **Protocolo de Mitigación:**
-  1. Activar el patrón *Circuit Breaker* en el Gateway para responder con *degraded fallback* inmediato a las peticiones no esenciales.
-  2. Escalar horizontalmente el clúster de cómputo mientras se aíslan las consultas lentas en la base de datos.
-
-### Escenario B: Desincronización de Eventos en Particiones de Red
-* **Causa Raíz:** Interrupción temporal en la red entre proveedores de nube que impide la entrega oportuna de mensajes en colas asíncronas.
-* **Comando de Diagnóstico:**
-  ```bash
-  curl -s "http://prometheus.internal:9090/api/v1/query?query=pubsub_undelivered_messages"
-  ```
-* **Protocolo de Mitigación:**
-  1. Desviar las transacciones fallidas a una cola de mensajes no procesados (*Dead Letter Queue* o DLQ).
-  2. Ejecutar un *script* de conciliación automática una vez restablecida la conectividad de red.
-
----
-
-## Matriz de Evaluación de Compromisos Arquitectónicos (Trade-Offs)
-
-Toda decisión técnica conlleva un balance entre rendimiento, complejidad operativa, tolerancia a fallos y costos de infraestructura:
-
-| Paradigma Técnico | Perfil de Latencia | Tolerancia a Fallos | Complejidad Operativa | Eficiencia de Costos |
-| :--- | :--- | :--- | :--- | :--- |
-| **Monolito Síncrono** | Ultra-baja (en memoria) | Baja (Punto Único de Fallo) | Mínima | Alta en etapas tempranas |
-| **API Gateway + REST Síncrono** | Moderada (sobrecarga de red) | Media (aislamiento por servicio) | Moderada | Moderada |
-| **Malla de Eventos Asíncronos** | Consistencia eventual | Alta (mensajería duradera) | Alta (requiere trazabilidad) | Alta a escala masiva |
-| **Caché Distribuida en el Borde** | Cercana a cero para lecturas | Alta (nodos réplica edge) | Moderada | Alto retorno de inversión |
-
----
-
-## Lista de Verificación para Despliegue en Producción
-
-Antes de autorizar el paso a producción de esta arquitectura, el equipo de ingeniería debe validar los siguientes puntos de control:
-
-* [ ] Pruebas de contrato de APIs (OpenAPI / Schemas) ejecutadas con éxito en el pipeline de CI/CD.
-* [ ] Trazabilidad distribuida mediante OpenTelemetry configurada en todos los puntos de entrada y salida.
-* [ ] Umbrales de *Rate Limiting* y políticas de reintento exponencial probadas bajo escenarios de estrés.
-* [ ] Cuotas de recursos (CPU/RAM) y políticas de autoescalado horizontal (HPA) asignadas correctamente.
-* [ ] Procedimiento de despliegue sin tiempo de inactividad (*Canary* o *Blue/Green*) validado.
+- [ ] Validar todas las imágenes con firmas digitales antes del despliegue
+- [ ] Implementar VPC egress restringido para limitar el acceso externo no autorizado
+- [ ] Realizar pruebas de smoke testing internas en cada revisión nueva
+- [ ] Configurar tráfico Blue/Green con escalado graduado y monitoreo continuo
+- [ ] Documentar y auditar todas las revisiones mediante logs centralizados y análisis forense

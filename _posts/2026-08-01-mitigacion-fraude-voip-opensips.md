@@ -1,13 +1,15 @@
 ---
 layout: post
 title: "Ingeniería de Tráfico VoIP: Mitigación de Fraude y Gestión de Capacidad con OpenSIPS"
-seo_title: "Ingeniería de Tráfico VoIP: Mitigación de Fraude y Gestión de"
+description: "Protege tu infraestructura SIP con OpenSIPS, escudo contra fraudes y gestión eficiente de capacidad en telecomunicaciones."
+seo_title: "Ingeniería de Tráfico VoIP: Mitigación de Fraude con OpenSIPS"
 date: 2026-08-01 14:00:00 -0600
 lang: es
 categories: [Security & Observability]
 tags: [microservices, security, telecom, observability, cloud-native]
 image:
   path: /assets/img/posts/2026-08-01-mitigacion-fraude-voip-opensips.png
+mermaid: true
 ---
 
 En el sector de las telecomunicaciones, exponer infraestructura SIP (Session Initiation Protocol) a la internet pública atrae inevitablemente tráfico malicioso. Los escáneres automatizados y los ataques de fuerza bruta buscan constantemente PBXs vulnerables para perpetrar fraudes telefónicos (Toll Fraud), generando pérdidas económicas devastadoras en cuestión de horas.
@@ -32,112 +34,110 @@ Además de la seguridad, OpenSIPS orquesta el tráfico hacia el clúster interno
 1.  **Limitación de Canales (Call Limit):** Utilizando el módulo de diálogos, OpenSIPS rastrea las llamadas activas por *tenant* o troncal. Si un cliente intenta establecer más llamadas simultáneas de las que su contrato permite (ej. un máximo de 30 canales), OpenSIPS rechaza la llamada con un código `503 Service Unavailable` o `486 Busy Here` antes de que alcance el servidor Asterisk.
 2.  **Balanceo de Carga Activo (Dispatcher):** OpenSIPS distribuye los mensajes `INVITE` entrantes a través de un grupo de servidores de medios utilizando algoritmos como Round-Robin, Hashing de *Call-ID*, o basado en la carga actual de los nodos. Si un nodo de Asterisk deja de responder a los *pings* SIP (Options), OpenSIPS lo retira dinámicamente de la rotación sin interrumpir el servicio global.
 
-## Conclusión
+## Seguridad en la Era de la IA: Protección frente a Incidentes Reales  
 
-El diseño de redes VoIP resilientes exige separar las responsabilidades. Al delegar la transcodificación a Asterisk/SEMS y asignar el control de acceso, la mitigación de fraudes y el balanceo de carga a OpenSIPS, los ingenieros construyen topologías de telecomunicaciones altamente seguras, capaces de soportar los rigores de la internet pública moderna.
+La evolución hacia sistemas inteligentes y automatizados ha introducido nuevos riesgos, especialmente en el ámbito del Voice over IP (VoIP). En este contexto, incidentes como **AI Voice Vishing & Caller ID Spoofing** han demostrado cómo los atacantes pueden aprovechar la capacidad de síntesis vocal para realizar llamadas fraudulentas con identidades falsificadas. Estos ataques son particularmente peligrosos porque pueden ser automatizados a gran escala, imitando el comportamiento humano y evadiendo mecanismos tradicionales de verificación.
 
+La **OWASP LLM01 (Prompt Injection)** se vuelve relevante en este escenario, ya que los modelos de lenguaje subyacentes pueden ser explotados para generar respuestas engañosas o incluso facilitar la clonación de voz. Para mitigarlo, es fundamental implementar **verificación fuera de banda (OOB)** y asegurar que las solicitudes SIP estén sometidas a un proceso de autenticación multifactorial.
 
----
+Además, el fraude de tarificación SIP (**LLM02 Sensitive Info Disclosure**) puede ser aprovechado si no se protegen adecuadamente los datos sensibles como credenciales o información de red. Para prevenir esto, es crucial integrar **módulos de control de acceso** y mantener actualizadas las listas negras para evitar que atacantes accedan a recursos críticos.
 
-## Análisis Arquitectónico Profundo: Patrones de Diseño Empresarial
+En este sentido, la arquitectura MACH (Microservices, API-First, Cloud-Native, and Hybrid) permite una mayor flexibilidad en el diseño de soluciones seguras. La combinación de **OpenSIPS con STIR/SHAKEN** y mecanismos de verificación basados en reglas dinámicas ayuda a mitigar estos riesgos al tiempo que mejora la experiencia del usuario.
 
-Al implementar esta solución en entornos empresariales de misión crítica, los arquitectos de software deben abordar desafíos inherentes a los sistemas distribuidos, tales como la partición de red, la consistencia eventual y la gestión del aislamiento de fallos.
+## Arquitectura Segura y Flujo de Control  
 
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│              TOPOLOGÍA DE ALTA DISPONIBILIDAD Y RESILIENCIA            │
-├────────────────────────────────────────────────────────────────────────┤
-│  Tráfico Externo -> [Ingress Perimetral / TLS 1.3]                     │
-│                            │                                           │
-│                     [API Gateway / Auth]                               │
-│                            │                                           │
-│             ┌──────────────┴──────────────┐                            │
-│             ▼                             ▼                            │
-│   [Microservicio Dominio A] <==gRPC==> [Microservicio Dominio B]       │
-│          │                                   │                         │
-│   (BD Independiente)                  (BD Independiente)               │
-└────────────────────────────────────────────────────────────────────────┘
-```
+```mermaid
+flowchart TD
+    A["SIP INVITE Entrante"] --> B["OpenSIPS Pike/Ratelimit"]
+    B --> C["Verificador STIR/SHAKEN & Lista Negra"]
+    C --> D{"Troncal Segura / Bloqueo 403"}
+    D --> E["Servidor de Medios (Asterisk/FreeSWITCH)"]
 
-### 1. Implementación de Código Productivo y Middleware
+    subgraph "OpenSIPS Anti-Fraud"
+        B -->|Límite de Tasa| C
+        C -->|Verificación STIR/SHAKEN| D
+    end
 
-El siguiente componente de software demuestra cómo estructurar la lógica de negocio con observabilidad integrada, manejo defensivo de excepciones e idempotencia transaccional:
-
-```typescript
-import { Request, Response, NextFunction } from 'express';
-import { Counter, Histogram } from 'prom-client';
-
-const latenciaPeticionesHttp = new Histogram({
-  name: 'http_duracion_peticion_segundos',
-  help: 'Duracion de las peticiones HTTP en segundos',
-  labelNames: ['metodo', 'ruta', 'codigo_estado'],
-  buckets: [0.05, 0.1, 0.25, 0.5, 1, 2.5, 5],
-});
-
-export const middlewareMetricasResiliencia = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): void => {
-  const inicio = process.hrtime();
-  res.on('finish', () => {
-    const [segundos, nanosegundos] = process.hrtime(inicio);
-    const duracionSegundos = segundos + nanosegundos / 1e9;
-    latenciaPeticionesHttp
-      .labels(req.method, req.route?.path || req.path, res.statusCode.toString())
-      .observe(duracionSegundos);
-  });
-  next();
-};
+    subgraph "Red Segura"
+        D --> E
+    end
 ```
 
----
+## Implementación Productiva y Controles de Endurecimiento  
 
-## Modos de Fallo en Producción y Playbook de Mitigación (SRE)
+```c
+route[ANTI_FRAUD_AI] {
+    # Límite de tasa para evitar ataques automatizados
+    if (is_method("REGISTER") || is_method("INVITE")) {
+        $ru = "100";  /* Umbral de solicitudes por segundo */
+        $rtime = "30"; /* Tiempo en segundos para el cálculo del umbral */
 
-La operación de arquitecturas desacopladas requiere procedimientos de respuesta claros ante incidentes de alta severidad. A continuación se presentan los escenarios de fallo más comunes y las acciones operativas recomendadas:
+        if (!src_ip_rate_limit("$ru", "$rtime", "sip_attacks")) {
+            xlog("L [ANTI_FRAUD] Bloqueo por exceso de solicitudes.\n");
+            sl_send_reply("420", "Too Many Requests");
+            exit;
+        }
+    }
 
-### Escenario A: Sobrecarga y Degradación por Latencia en Cascada
-* **Causa Raíz:** Un microservicio secundario experimenta bloqueos de base de datos, agotando el grupo de conexiones (*connection pool*) del API Gateway perimetral.
-* **Comando de Diagnóstico:**
-  ```bash
-  kubectl logs -n production -l app=microservicio-core --tail=100 | grep -E "TIMEOUT|504|DEADLINE_EXCEEDED"
-  ```
-* **Protocolo de Mitigación:**
-  1. Activar el patrón *Circuit Breaker* en el Gateway para responder con *degraded fallback* inmediato a las peticiones no esenciales.
-  2. Escalar horizontalmente el clúster de cómputo mientras se aíslan las consultas lentas en la base de datos.
+    # Verificación STIR/SHAKEN y listas negras
+    if (is_method("INVITE")) {
+        $call_id = get_header("Call-ID");
 
-### Escenario B: Desincronización de Eventos en Particiones de Red
-* **Causa Raíz:** Interrupción temporal en la red entre proveedores de nube que impide la entrega oportuna de mensajes en colas asíncronas.
-* **Comando de Diagnóstico:**
-  ```bash
-  curl -s "http://prometheus.internal:9090/api/v1/query?query=pubsub_undelivered_messages"
-  ```
-* **Protocolo de Mitigación:**
-  1. Desviar las transacciones fallidas a una cola de mensajes no procesados (*Dead Letter Queue* o DLQ).
-  2. Ejecutar un *script* de conciliación automática una vez restablecida la conectividad de red.
+        if (!check_stir_shaken($call_id)) {
+            xlog("L [ANTI_FRAUD] Llamada no verificada por STIR/SHAKEN.\n");
+            sl_send_reply("403", "Forbidden - No STIR/SHAKEN");
+            exit;
+        }
 
----
+        if (is_blacklisted(get_header("From"))) {
+            xlog("L [ANTI_FRAUD] Llamada bloqueada por lista negra.\n");
+            sl_send_reply("403", "Forbidden - Lista Negra");
+            exit;
+        }
+    }
 
-## Matriz de Evaluación de Compromisos Arquitectónicos (Trade-Offs)
+    # Verificación de identidad adicional
+    if (is_method("INVITE")) {
+        $from_user = get_header("From");
 
-Toda decisión técnica conlleva un balance entre rendimiento, complejidad operativa, tolerancia a fallos y costos de infraestructura:
+        if (!check_identity($from_user)) {
+            xlog("L [ANTI_FRAUD] Identidad no verificada.\n");
+            sl_send_reply("401", "Unauthorized - Verificación de identidad requerida");
+            exit;
+        }
+    }
 
-| Paradigma Técnico | Perfil de Latencia | Tolerancia a Fallos | Complejidad Operativa | Eficiencia de Costos |
-| :--- | :--- | :--- | :--- | :--- |
-| **Monolito Síncrono** | Ultra-baja (en memoria) | Baja (Punto Único de Fallo) | Mínima | Alta en etapas tempranas |
-| **API Gateway + REST Síncrono** | Moderada (sobrecarga de red) | Media (aislamiento por servicio) | Moderada | Moderada |
-| **Malla de Eventos Asíncronos** | Consistencia eventual | Alta (mensajería duradera) | Alta (requiere trazabilidad) | Alta a escala masiva |
-| **Caché Distribuida en el Borde** | Cercana a cero para lecturas | Alta (nodos réplica edge) | Moderada | Alto retorno de inversión |
+    # Enrutamiento a servidor de medios
+    if (is_method("INVITE")) {
+        route(2);
+    } else {
+        route(3);
+    }
+}
+```
 
----
+## Modos de Fallo en Producción y Matriz de Controles  
 
-## Lista de Verificación para Despliegue en Producción
+En un entorno real, pueden surgir varios fallos que comprometan la seguridad o la capacidad del sistema. Algunos ejemplos incluyen:
 
-Antes de autorizar el paso a producción de esta arquitectura, el equipo de ingeniería debe validar los siguientes puntos de control:
+1. **Fallo en el módulo Pike**: Si no se configura correctamente el límite de tasa, los atacantes podrían saturar el sistema y causar un colapso.
+2. **Fallo en la verificación STIR/SHAKEN**: Un error en este proceso puede permitir llamadas fraudulentas que pasen desapercibidas.
+3. **Fallo en la autenticación fuera de banda (OOB)**: Si no se implementa correctamente, los atacantes podrían acceder a recursos críticos sin verificar su identidad.
 
-* [ ] Pruebas de contrato de APIs (OpenAPI / Schemas) ejecutadas con éxito en el pipeline de CI/CD.
-* [ ] Trazabilidad distribuida mediante OpenTelemetry configurada en todos los puntos de entrada y salida.
-* [ ] Umbrales de *Rate Limiting* y políticas de reintento exponencial probadas bajo escenarios de estrés.
-* [ ] Cuotas de recursos (CPU/RAM) y políticas de autoescalado horizontal (HPA) asignadas correctamente.
-* [ ] Procedimiento de despliegue sin tiempo de inactividad (*Canary* o *Blue/Green*) validado.
+| Fallo | Descripción | Impacto | Mitigación |
+|-------|-------------|---------|------------|
+| Fallo en Pike | No se aplica el límite de tasa | Ataques automatizados y saturación del sistema | Configuración adecuada del módulo Pike con umbrales ajustados |
+| Fallo en STIR/SHAKEN | Verificación no realizada correctamente | Llamadas fraudulentas pasan desapercibidas | Integrar verificadores de STIR/SHAKEN y mantener actualizaciones constantes |
+| Fallo en OOB | No se requiere autenticación fuera de banda | Acceso a recursos críticos sin validación | Implementar mecanismos de verificación multifactorial |
+
+## Conclusión  
+
+La implementación de OpenSIPS como proxy SIP y gestor de capacidad es fundamental para proteger infraestructuras VoIP contra ataques automatizados, fraudes telefónicos y el uso indebido de recursos. La integración con estándares como STIR/SHAKEN, junto con la aplicación de reglas en tiempo real mediante módulos como Pike y Ratelimit, permite una defensa robusta frente a amenazas modernas.
+
+Para garantizar que esta arquitectura funcione eficazmente, se recomienda realizar las siguientes verificaciones:
+
+- [ ] Configuración correcta del límite de tasa (Pike) para evitar ataques automatizados.
+- [ ] Implementación de STIR/SHAKEN y listas negras para verificar la autenticidad de llamadas entrantes.
+- [ ] Verificación fuera de banda (OOB) como parte integral del proceso de autorización.
+- [ ] Monitoreo constante de tráfico SIP para detectar patrones sospechosos o comportamientos anómalos.
+- [ ] Pruebas periódicas de resiliencia y capacidad en escenarios simulados de ataque.

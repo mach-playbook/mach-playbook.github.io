@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Colapso de Conexiones y Latencia P99: Patrones de Pooling y Mitigación de Cold Starts en AWS Lambda y Google Cloud Run"
+description: "Optimiza conexiones y reduce latencia P99 en microservicios con patrones de pooling y mitigación de cold starts en AWS Lambda y Google Cloud Run."
 seo_title: "Colapso de Conexiones y Latencia P99"
 date: 2026-11-01 09:00:00 -0600
 lang: es

@@ -2,6 +2,7 @@
 lang: en
 layout: post
 title: "The Role of OpenAPI in Contract-Driven Development"
+description: "Discover how OpenAPI enables contract-driven development, ensuring seamless collaboration and reducing integration errors in API design and implementation."
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600
 categories: [DevOps & CI/CD]
@@ -76,11 +77,6 @@ rules:
   path-keys-no-trailing-slash: error
   component-name-pascal-case: warn
 ```
-
-## Conclusion
-
-Adopting OpenAPI and Contract-Driven Development eliminates integration surprises, accelerates delivery schedules, and aligns engineering teams. Treat API specifications as first-class architectural artifacts that govern the software development lifecycle.
-
 
 ---
 
@@ -210,3 +206,49 @@ export const validateCreateOrderPayload = (
 * [ ] Automated SDK generation (TypeScript, Go, Kotlin) verified in CI before release.
 * [ ] Contract diffs evaluated against live production versions using `oasdiff`.
 * [ ] Error payloads fully conform to RFC 7807 (Problem Details for HTTP APIs).
+
+---
+
+## OpenAPI 3.1 Security Contracts for AI Agents and MCP Tool Gateways
+
+As autonomous AI agents and Model Context Protocol (MCP) tool gateways become central to modern application architectures, traditional OpenAPI validation mechanisms fall short in ensuring secure interactions. These systems often consume schemas dynamically, exposing them to risks such as OWASP LLM01 (Prompt Injection), LLM05 (Improper Output Handling), and LLM06 (Excessive Agency). Additionally, MCP Tool Poisoning—a technique where hidden instructions are embedded within tool metadata—can lead to unintended behavior or secret exfiltration. The `MCPoison` vulnerability (CVE-2025-54135) exemplifies how schema rug-pulls can bypass initial validation layers, while Salesforce's Agentforce `ForcedLeak` exploit (CVSS 9.4) demonstrates the severe consequences of indirect prompt injection paired with insecure CSP egress patterns.
+
+To address these risks, OpenAPI 3.1 introduces hardening controls that enforce stricter schema constraints and immutability. Setting `additionalProperties: false` prevents unexpected properties from being added to objects, mitigating LLM10—Unbounded Consumption attacks. Explicit bounds on string lengths via `maxLength` or array sizes via `maxItems` further limit potential memory exhaustion or data overflow vulnerabilities. Immutable pinning through the `x-mcp-schema-sha256` extension ensures that schemas cannot be altered post-deployment, enhancing trust in tool metadata. Finally, RFC 9457 error contracts provide structured and predictable responses to malformed requests, reducing ambiguity during runtime.
+
+Here is a compact OpenAPI 3.1 snippet illustrating these controls:
+
+```yaml
+paths:
+  /ai/execute:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                input:
+                  type: string
+                  maxLength: 4096
+              x-mcp-schema-sha256: "d3b1e8c7f2a1bcde9f0a1b2c3d4e5f6a7b"
+      responses:
+        '200':
+          description: Execution successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: string
+```
+
+For real-world implementation and automated validation, use the [OpenAPI 3.1 & MCP Security Linter](/tools/#mcp-openapi-linter-app) to enforce these controls across your API contracts.
+
+---
+
+## Conclusion
+
+Adopting OpenAPI and Contract-Driven Development eliminates integration surprises, accelerates delivery schedules, and aligns engineering teams. Treat API specifications as first-class architectural artifacts that govern the software development lifecycle.

@@ -1,0 +1,166 @@
+{%- if page.layout == 'post' -%}
+  {%- assign post_author_name = site.social.name | default: 'Lenin Meza' -%}
+  {%- if page.author and site.data.authors[page.author] -%}
+    {%- assign post_author_name = site.data.authors[page.author].name -%}
+  {%- endif -%}
+  {%- assign post_img = page.image.path | default: page.image -%}
+  {%- if post_img -%}
+    {%- assign post_img_abs = post_img | absolute_url -%}
+  {%- else -%}
+    {%- assign post_img_abs = '/assets/img/avatar.svg' | absolute_url -%}
+  {%- endif -%}
+  {%- assign primary_cat = page.categories | first | default: 'MACH Architecture' -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": {{ page.title | jsonify }},
+      "description": {{ page.description | default: page.excerpt | strip_html | normalize_whitespace | truncate: 160 | jsonify }},
+      "inLanguage": {{ page.lang | default: 'es' | jsonify }},
+      "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+      "dateModified": {{ page.last_modified_at | default: page.date | date_to_xmlschema | jsonify }},
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": {{ page.url | absolute_url | jsonify }}
+      },
+      "image": {{ post_img_abs | jsonify }},
+      "proficiencyLevel": "Expert",
+      "keywords": {{ page.tags | join: ', ' | jsonify }},
+      "articleSection": {{ primary_cat | jsonify }},
+      "author": {
+        "@type": "Person",
+        "name": {{ post_author_name | jsonify }},
+        "jobTitle": "Senior Solutions Architect & Lead Platform Engineer",
+        "url": "https://merolhack.github.io/",
+        "sameAs": [
+          "https://github.com/merolhack",
+          "https://www.linkedin.com/in/leninmezazarco",
+          "https://merolhack.github.io/"
+        ]
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": {{ site.title | jsonify }},
+        "url": {{ site.url | jsonify }},
+        "logo": {
+          "@type": "ImageObject",
+          "url": {{ '/assets/img/avatar.svg' | absolute_url | jsonify }}
+        }
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": {{ '/' | absolute_url | jsonify }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": {{ primary_cat | jsonify }},
+          "item": {{ '/categories/' | append: primary_cat | slugify | append: '/' | absolute_url | jsonify }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": {{ page.title | jsonify }},
+          "item": {{ page.url | absolute_url | jsonify }}
+        }
+      ]
+    }
+  ]
+}
+</script>
+{%- elsif page.url == '/tools/' -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "MACH Playbook Interactive Engineering Calculators & AI Security Linter",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Web Browser",
+      "url": {{ page.url | absolute_url | jsonify }},
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "featureList": [
+        "MACH Architecture Maturity Evaluator (0-100 Pts)",
+        "Monolith vs MACH vs Serverless TCO & P99 Latency Simulator",
+        "OpenAPI 3.1 Contract & Token Bucket Rate-Limiting Generator",
+        "Multi-SaaS Composite SLA, Error Budget & AI Retry Risk Calculator",
+        "OpenAPI 3.1 / MCP Security Linter (OWASP LLM 2025) & Pact Test Generator",
+        "Transactional Outbox + CDC (Debezium/Kafka) & Sharding Sizer"
+      ],
+      "author": {
+        "@type": "Person",
+        "name": "Lenin Meza",
+        "url": "https://merolhack.github.io/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": {{ '/' | absolute_url | jsonify }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tools",
+          "item": {{ '/tools/' | absolute_url | jsonify }}
+        }
+      ]
+    }
+  ]
+}
+</script>
+{%- elsif page.url == '/playbooks/' -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ItemList",
+      "name": "MACH Playbook Curated Engineering Learning Paths",
+      "url": {{ page.url | absolute_url | jsonify }},
+      "numberOfItems": 4,
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Seguridad MACH en la Era de la IA (Zero Trust, MCP, SPIFFE & Anti-ForcedLeak)" },
+        { "@type": "ListItem", "position": 2, "name": "De Monolito a Composable MACH (Strangler Fig, DDD & Contratos API-First)" },
+        { "@type": "ListItem", "position": 3, "name": "Resiliencia, Eventos y Datos Distribuidos (Saga, Outbox/CDC, Sharding & SLA)" },
+        { "@type": "ListItem", "position": 4, "name": "Cloud-Native, FinOps y Observabilidad (Cloud Run, Istio, OpenTelemetry & IDP)" }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": {{ '/' | absolute_url | jsonify }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Playbooks",
+          "item": {{ '/playbooks/' | absolute_url | jsonify }}
+        }
+      ]
+    }
+  ]
+}
+</script>
+{%- endif -%}

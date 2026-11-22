@@ -2,6 +2,7 @@
 lang: en
 layout: post
 title: "The Strangler Fig Pattern: Migrating a Monolith Without a Big Bang Rewrite"
+description: "Learn how to safely migrate a monolith to microservices using the Strangler Fig pattern, avoiding the risks of a Big Bang rewrite."
 seo_title: "Strangler Fig Pattern: Migrating Monoliths Without Rewrites"
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600
@@ -77,11 +78,6 @@ Data migration is the hardest part of strangling a monolith. Follow these data s
 1. **Never Share Databases**: Do not allow the new microservice to read directly from the legacy monolith database tables.
 2. **Use CDC for Real-Time Sync**: Stream changes from the legacy database to the new microservice database using Debezium over Kafka so the new service always operates on up-to-date data during the transition period.
 3. **Implement Feature Flags**: Wrap gateway routing changes in feature flags to enable instant rollback if unexpected issues occur in production.
-
-## Conclusion
-
-The Strangler Fig pattern mitigates risk by turning an overwhelming system overhaul into a series of small, verifiable deployments. By placing an intercepting proxy, extracting domains incrementally, and leveraging event-driven data sync, organizations modernize legacy systems continuously without halting business operations.
-
 
 ---
 
@@ -179,3 +175,9 @@ spec:
 * [ ] Traffic shadowing (dark launching) executed and compared with zero discrepancies.
 * [ ] Automated database synchronization (CDC) active between legacy and modern databases.
 * [ ] Granular instant rollback routing rules verified in edge reverse proxies.
+
+---
+
+## Conclusion
+
+The Strangler Fig pattern mitigates risk by turning an overwhelming system overhaul into a series of small, verifiable deployments. By placing an intercepting proxy, extracting domains incrementally, and leveraging event-driven data sync, organizations modernize legacy systems continuously without halting business operations.

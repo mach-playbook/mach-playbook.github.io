@@ -225,3 +225,52 @@ A pesar de que el código cumplía con el 100% de las 13 pruebas técnicas inici
 ### Tooling gotcha: Chrome DevTools MCP
 - Two MCP servers exist: the browser subagent's `chrome-devtools-mcp --autoConnect` (fails with `ECONNREFUSED ::1:9222` / `DevToolsActivePort`), and the main agent's `chrome_devtools_bridge.mjs` (reads `DevToolsActivePort`, connects to `ws://127.0.0.1:9222`). Use the bridge via `call_mcp_tool(ServerName="chrome-devtools")`.
 - Chrome shows an "Allow remote debugging?" prompt; the user must accept it, otherwise tool calls time out after 60 s.
+
+---
+
+## 8. Postmortem 5: 5th Rejection ("Low value content" Only, Cooldown Nov 28, 2026) & Cross-Attempt Lessons Learned (2026-11-22)
+
+### Review Attempts Ledger (Sep 2 – Nov 21, 2026)
+
+| Attempt | Date | Actions / Remediations Applied | AdSense Outcome | Core Lesson Learned |
+| :--- | :--- | :--- | :--- | :--- |
+| **#1** | 2026-09-02 | Replaced lazy AdSense loader with direct `<script async>`, purged 11 `-edicion-` duplicates, published 12 new posts | Rejected (`Low value content`) | Passing script detection was necessary, not sufficient; 12 zero-accent posts were rushed without diagrams/code |
+| **#2** | 2026-09-17 | Added `Pillow` to CI, generated missing `.webp`, added `workflow_run` trigger so live site updated from Sep 2 | Rejected + Cooldown until Oct 14 | Broken `.webp` builds had frozen production for 15 days; also `generate_fallback_article` kept producing boilerplate |
+| **#3** | 2026-10-08 / Oct 14 | Built `/tools/` (MACH Calculator + TCO Simulator), expanded E-E-A-T bio | Rejected Nov 1 (`Replicated content` + `Low value content`) | Static tools alone didn't overcome 33 duplicated April templates + scaled daily publishing |
+| **#4** | 2026-11-10 | Rewrote 33 April posts, excluded ads + `noindex` on list/link pages, paused daily cron | Rejected Nov 21 (`Low value content` only; cooldown until **Nov 28, 2026**) | **Cleared "Replicated content" completely**! Remaining "Low value content" stems from undetected July–Aug boilerplate, thin indexing (45/156), and near-zero organic traffic |
+
+### Forensic Blind Spots Uncovered on 2026-11-22
+Despite `test-adsense-compliance.py` (14/14 PASS) and `check-duplicates.py` (0 matches), deep 6-gram and structural forensics across all 150 posts revealed why **"Low value content"** persists:
+
+1. **28 Spanish Boilerplate Posts (`2026-07-22` to `2026-08-11`)**:
+   - All 28 posts append an identical ~800-word block AFTER `## Conclusión` (`TOPOLOGÍA DE ALTA DISPONIBILIDAD Y RESILIENCIA`, identical Express/Prometheus `middlewareMetricasResiliencia`, identical `Escenario A/B` SRE blocks, identical trade-off table & checklist), causing **378 pairwise 6-gram collisions**.
+   - **Why `check-duplicates.py` missed it**: It truncated comparison to `body[:2000]` (the unique intro) while the duplicated boilerplate sits in the second half!
+2. **57 Posts with Content After `## Conclusion` / `## Conclusión`**:
+   - The 28 Spanish posts plus 29 April English posts still keep an early `## Conclusion` mid-article followed by appended sections (`---`).
+3. **13 Spanish Posts Without Accents or Visuals (`2026-08-22` to `2026-09-02` + `2026-09-17`)**:
+   - Contain 0 Spanish diacritics (`á é í ó ú ñ`), zero code blocks, and zero Mermaid diagrams.
+4. **Surviving Fallback/Defective Artifacts**:
+   - 2 fallback-engine posts (`2026-08-15-diseno-de-apis-de-alto-rendimiento-con-grpc-y-protocol-buffers-para-comunicacion-interna.md` which also leaks its filename slug inside a Mermaid node, and `2026-09-17-seguridad-zero-trust-y-autenticacion-mtls-entre-microservicios-con-spiffe-y.md` with truncated slug + `EnterpriseMACHService`).
+   - 1 surviving `-edicion-20260818` post, 2 posts with zero `## H2` headings, 1 overlapping Playwright+Ollama pair (`60%` title overlap), **22 dangling `seo_title`s**, and **147/150 posts missing `description:`**.
+5. **Broken Giscus Widget (`_config.yml`)**: `repo_id: ""` and `category_id: ""` render broken error boxes at the bottom of all 150 posts.
+6. **Organic Traffic & Authority Deficit + `.github.io` Penalty**:
+   - GSC has only **45/156 pages indexed** (sitemap stuck `Couldn't fetch` since Sep 26), **6 clicks/28d**, and **21 organic sessions/28d** in GA4 (where 92.86% is 0s Direct bot traffic and `gtag.js` waits 7.5s).
+   - Syndication yields **0 referrals** from DEV.to, daily.dev, or LinkedIn; `212` AdSense page views leaked onto `proxy.anoto.io`.
+   - Meanwhile, `freelancemexico.com.mx` (custom `.com.mx` domain in the exact same AdSense account) was approved **`Ready`** on Oct 20, 2026.
+
+See full raw exports in [`wiki/sources/audit-2026-11-22/`](sources/audit-2026-11-22/).
+
+### Remediation Execution (2026-11-22 — Security in the AI Era & Phases 1–4)
+1. **32 Deep Rewrites & Enrichments via `qwen3:8b-8k` (AI-Era Security Focus)**:
+   - Rewrote all **28 Spanish boilerplate posts** (`2026-07-22` to `2026-08-11`), purging the duplicated 800-word Express/`TOPOLOGÍA` suffix and integrating domain-specific 2025–2026 AI security defenses (detailed in [`ai-security-incidents-2025-2026.md`](ai-security-incidents-2025-2026.md)), custom code snippets, dark-mode-safe Mermaid diagrams (`mermaid: true`), and terminal conclusions; differentiated the overlapping Playwright + Ollama pair cleanly.
+   - Rewrote the **2 fallback-engine posts** (`grpc` with `proto3` + Go mTLS interceptor; `spiffe-y` keeping URL while covering SPIFFE/SPIRE NHIs + OPA tool tiering) and rewrote `2026-08-18-...-edicion-20260818.md` around Saga/Outbox resilience under AI agent retries (`LLM06`/`LLM10`).
+   - Enriched the GSC `Crawled - currently not indexed` post (`2026-04-04-the-role-of-openapi-in-contract-driven-development.md`) with OpenAPI 3.1 + MCP security contracts linking to `/tools/#mcp-openapi-linter-app`.
+2. **Structural, Orthography & Metadata Overhaul**:
+   - Restored full Spanish diacritics and added AI-Era Security sections, code snippets, and Mermaid diagrams across all **12 unaccented Spanish posts** (`2026-08-22` to `2026-09-02`; relocated trailing section above Conclusion on `2026-08-23`).
+   - Moved mid-article `## Conclusion` to EOF across **29 English April posts**, promoted `H3` to `H2` in the **2 zero-H2 posts**, applied **22 non-dangling `seo_title`s**, and generated valid `110–156 char` `description:` metadata across **all 150 posts**.
+   - Disabled broken Giscus comments in `_config.yml` (`comments.provider:` empty) until GitHub Discussions is enabled, eliminating error boxes on all 150 posts.
+3. **Permanent Regression Gates (`check-duplicates.py` & `test-adsense-compliance.py`)**:
+   - Added full-body non-code 6-gram containment (`≥12%`), identical paragraph detection, and banned boilerplate signature checks in `check-duplicates.py` (wired into Docker Stage 2).
+   - Added **Tests 11–15** in `test-adsense-compliance.py` (all 6 interactive tools, Spanish diacritics `≥10`, terminal Conclusion + H2 structure, `description:` completeness + non-dangling `seo_title`, and Giscus config hygiene).
+4. **Domain Decision & Cooldown Discipline**:
+   - Confirmed user decision to remain on canonical `https://mach-playbook.github.io` without purchasing a custom domain yet, focus on Phases 1–4 + indexing/organic growth, and hold AdSense re-review until after the **Nov 28, 2026** cooldown window expires.

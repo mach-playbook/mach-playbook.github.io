@@ -2,6 +2,7 @@
 lang: en
 layout: post
 title: "Video Review: Martin Fowler on Microservices — Key Takeaways"
+description: "Explore Martin Fowler's insights on microservices, focusing on componentization, trade-offs, and warnings for scalable software architecture."
 seo_title: "Video Review: Martin Fowler on Microservices Key Takeaways"
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600

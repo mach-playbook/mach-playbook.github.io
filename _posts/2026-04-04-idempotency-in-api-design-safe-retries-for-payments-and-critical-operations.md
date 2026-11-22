@@ -2,6 +2,7 @@
 lang: en
 layout: post
 title: "Idempotency in API Design: Safe Retries for Payments and Critical Operations"
+description: "Ensure safe retries for critical API operations with idempotency, preventing duplicate charges and ensuring consistent results in distributed systems."
 seo_title: "Idempotency in API Design: Safe Retries for Payments and Critical"
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600
@@ -69,11 +70,6 @@ Upon receiving the request, the backend checks a high-speed cache store (Redis) 
 
 - **Scope Keys by Authenticated User**: Store idempotency keys under user-scoped namespaces (e.g., `idempotency:user_102:uuid-9901-key`) to prevent malicious key collisions across different users.
 - **Handle Concurrent Duplicate Requests**: If a second request with the same idempotency key arrives while the first request is still processing, return HTTP `409 Conflict` or lock-wait until the initial request completes.
-
-## Conclusion
-
-Enforcing idempotency on critical endpoints protects users from double charges and data corruption, ensuring system resilience over unreliable networks.
-
 
 ---
 
@@ -245,3 +241,9 @@ export class IdempotencyMiddleware {
 * [ ] SHA-256 payload checksum verification prevents key hijacking across altered requests.
 * [ ] Idempotent replay responses flagged with explicit `Idempotent-Replay: true` headers.
 * [ ] Relational databases back up Redis locks with unique constraints on idempotency keys.
+
+---
+
+## Conclusion
+
+Enforcing idempotency on critical endpoints protects users from double charges and data corruption, ensuring system resilience over unreliable networks.

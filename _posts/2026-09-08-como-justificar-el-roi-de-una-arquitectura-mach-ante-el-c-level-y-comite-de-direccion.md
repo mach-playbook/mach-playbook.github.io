@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Más allá del Hype: Cómo Justificar el ROI de una Arquitectura MACH ante el C-Level y Comité de Dirección"
+description: "Justifica el ROI de una arquitectura MACH ante el C-Level con un enfoque estratégico, transformando la inercia en valor financiero tangible."
 seo_title: "Más allá del Hype: Cómo Justificar el ROI de una Arquitectura MACH"
 date: 2026-09-08 09:00:00 -0600
 lang: es

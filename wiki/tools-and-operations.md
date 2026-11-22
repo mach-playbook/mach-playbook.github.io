@@ -219,5 +219,33 @@ The project maintains registered Agent skills and autonomous CI/CD pipelines:
    - Authoritative directory connecting MACH Playbook directly to the MACH Alliance (`machalliance.org`), CNCF landscape, OpenAPI 3.1, AsyncAPI 3.0, and Martin Fowler / Sam Newman canonical literature.
    - Categorized A-Z technical glossary of 30+ terms cross-linked with corresponding published articles for maximum internal linking, SEO authority, and user engagement.
 
+---
+
+## 9. 2026-11-22 Multi-Platform Telemetry Audit (AdSense, GSC, GA4, Bing, GitHub Actions Logs)
+
+Raw exports and server logs are archived under [`wiki/sources/audit-2026-11-22/`](sources/audit-2026-11-22/):
+
+- **GitHub Sync & Hosting Logs**: Local `main` == `origin/main` == production (`55e1a25`, deployed 2026-11-18T15:03:02Z via `Build and Deploy` run `44330750801`; all 150 posts, 156 sitemap URLs, 0 noindex leaks). Daily `Periodic Health & Uptime Audit` (`44910766443`, `45028899249`) returns HTTP 200 across all 12 core endpoints with 0 GitGuardian secret incidents. Note: GitHub Pages does not expose raw Fastly HTTP access logs; CI logs still show a Node 20 deprecation warning for `actions/configure-pages@v5` / `actions/deploy-pages@v4`.
+- **Google AdSense (`pub-2700240339792942`)**: `mach-playbook.github.io` is `Needs attention` (Last updated Nov 21, 2026 1:16 PM CST) with **`Low value content`** only (**`Replicated content` cleared**), cooldown until **Nov 28, 2026**, Policy Center clean (`No current issues`), `ads.txt` `Authorized`. 30d API v2 shows `248` PV on `mach-playbook.github.io` and `212` PV leaked on `proxy.anoto.io`.
+- **Google Search Console**: 28d Performance: `6` clicks, `503` impressions, `1.2%` CTR, `12.8` avg pos (3m: `6` clicks, `603` imp, `1.0%` CTR, `14.7` pos). Indexing (`11/15/26`): **`45` Indexed** / **`4` Not indexed** (`1` `Crawled - currently not indexed` Failed on `/posts/the-role-of-openapi-in-contract-driven-development/`, `1` intentional `noindex` on `/categories/arquitectura-cloud/`, `2` stale `404` validations started Nov 10 that now return live `HTTP/2 200`). `/sitemap.xml` remains in `Couldn't fetch` since `Sep 26, 2026`.
+- **Google Analytics 4 (`G-98D95S3VXX`)**: 28d (`Oct 25 – Nov 21, 2026`): `331` Active users, `336` Sessions, `341` Views (`1.03` views/user), `20` Engaged sessions (`5.95%` engagement rate), `2s` avg engagement time, `0` Key Events. `92.86%` Direct `0s` traffic vs `google / organic` (`7` sessions, `42.86%` eng, `1m 11s` avg). `0` referrals from `dev.to`, `daily.dev`, or `linkedin.com`. `_includes/analytics/google.html` delays `gtag.js` by `7–7.5s`.
+- **Bing Webmaster Tools**: Search Performance (`Oct 12 – Nov 20`): `11` clicks, `631` impressions, `1.74%` CTR, `291` keywords. AI Performance: `1.1K` total Copilot citations (`7` avg cited pages/day), but citations dropped from `32–70/day` (Oct 12–Nov 1) to `0–7/day` after Nov 3. IndexNow received `158` URLs on Nov 18, while Bing Sitemaps still holds the stale `Oct 8, 2026` crawl (`363` URLs) and `6` cached `Title too long` SEO alerts.
+
+---
+
+## 10. Local `qwen3:8b-8k` Batch Workflow & Hardened Quality Pipeline (2026-11-22)
+
+1. **Direct Local Ollama Orchestration (`qwen3:8b-8k`)**:
+   - Invoked `http://localhost:11434/api/chat` with `"model": "qwen3:8b-8k"`, `"stream": false`, `"think": false`, `"num_ctx": 8192`, `"repeat_penalty": 1.15`, explicit HTTP socket timeouts (`120–240s`), defensive `<think>` tag stripping, and resumable `.progress.json` checkpoints outside git.
+   - **Hard-won safeguards built from runtime catches**:
+     - Exact **OWASP Top 10 for LLM Applications 2025** legend embedded in system prompts to prevent label misattribution (`LLM01`..`LLM10`).
+     - Strict verified-CVE allowlist validator + deterministic scrubber (`CVE-2025-32711`, `CVE-2025-54135`, `CVE-2025-54136`, `CVE-2025-53773`, `CVE-2025-68664`, `CVE-2026-34070`, `CVE-2025-67644`, `CVE-2025-51471`, `CVE-2025-48889`) to block hallucinated CVE IDs.
+     - `<texto>...</texto>` delimiters + per-paragraph word-count ratio checks (`0.88–1.18`) for diacritic restoration.
+     - Code-fence normalization (```` ``` ````) and Mermaid node double-quoting for special characters.
+2. **Upgraded Auditor v2 (`scripts/fetch-telemetry-and-logs.py`) & Docker Gates**:
+   - `fetch-telemetry-and-logs.py` now inspects description completeness, dangling `seo_title`s, Spanish diacritics (`≥10`), banned boilerplate signatures, Giscus `config` hygiene, and `llms-full.txt` freshness alongside sitemap/GitHub Actions status.
+   - Verified end-to-end locally on 2026-11-22: `check-duplicates.py` (0 failures), `test-topic-generator.py` (8 tests OK), `test-adsense-compliance.py` (18/18 checks PASS), `test-site-integrity.py` (47/47 checks PASS), `test-ui-components.py` (11/11 PASS), `test-bdd-specs.py` (19/19 PASS), `HTML-Proofer` (191 files, 1,891 internal links, 0 errors), and `docker compose` Nginx replica smoke tests on `http://localhost:8080` (all assertions passed).
+
+
 
 

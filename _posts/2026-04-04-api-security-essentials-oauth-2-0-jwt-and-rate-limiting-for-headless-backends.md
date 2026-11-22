@@ -2,7 +2,8 @@
 lang: en
 layout: post
 title: "API Security Essentials: OAuth 2.0, JWT, and Rate Limiting for Headless Backends"
-seo_title: "API Security Essentials: OAuth 2.0, JWT, and Rate Limiting for"
+description: "Secure headless APIs with OAuth 2.0, JWT, and rate limiting to protect against credential stuffing, token spoofing, and DDoS attacks."
+seo_title: "API Security Essentials: OAuth 2.0, JWT, Rate Limiting"
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600
 categories: [Security & Observability]
@@ -46,11 +47,6 @@ server {
     }
 }
 ```
-
-## Conclusion
-
-Securing headless APIs requires defense-in-depth: PKCE-enabled OAuth 2.0 for client authentication, cryptographically verified JWTs for stateless authorization, and API Gateway rate limiting for infrastructure protection.
-
 
 ---
 
@@ -183,3 +179,9 @@ export const authenticateToken = (req: Request, res: Response, next: NextFunctio
 * [ ] Rate limiting enforced at both IP and authenticated user / client tiers.
 * [ ] CORS policies strictly whitelist trusted frontend origins (no wildcard `*` with credentials).
 * [ ] Sensitive tokens stripped from logging and tracing outputs (OpenTelemetry span scrubbers).
+
+---
+
+## Conclusion
+
+Securing headless APIs requires defense-in-depth: PKCE-enabled OAuth 2.0 for client authentication, cryptographically verified JWTs for stateless authorization, and API Gateway rate limiting for infrastructure protection.

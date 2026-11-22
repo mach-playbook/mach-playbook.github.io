@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Patrón Outbox Bidireccional: Conciliación de Pagos y Facturación Electrónica Fiscal sin Doble Gasto ni Multas Regulatorias"
+description: "El patrón Outbox Bidireccional optimiza conciliación de pagos y facturación fiscal, evitando duplicados, multas y des sincronización en sistemas de alta."
 seo_title: "Patrón Outbox Bidireccional: Conciliación de Pagos y Facturación"
 date: 2026-10-29 09:00:00 -0600
 lang: es

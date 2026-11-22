@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Validación de SLAs Críticos en Producción: Inyección de Caos con Gremlin y Chaos Toolkit"
+description: "Validación de SLAs críticos en producción con inyección de caos usando Gremlin y Chaos Toolkit para detectar fallos silenciosos en arquitecturas complejas."
 seo_title: "Validación de SLAs Críticos en Producción"
 date: 2026-11-04 09:00:00 -0600
 lang: es

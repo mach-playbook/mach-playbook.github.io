@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "AsyncAPI para la Gobernanza de Event Streams y Webhooks en Tiempo Real"
+description: "AsyncAPI permite gobernar eventos y webhooks en tiempo real con contratos, versionamiento y validación automatizada en arquitecturas event-driven."
 seo_title: "AsyncAPI para la Gobernanza de Event Streams y Webhooks en Tiempo"
 date: 2026-08-14 09:00:00 -0600
 lang: es

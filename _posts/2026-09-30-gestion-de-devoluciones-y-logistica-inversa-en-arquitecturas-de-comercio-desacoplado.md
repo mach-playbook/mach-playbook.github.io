@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Logística Inversa y el Infierno de la Consistencia: Arquitectura de Devoluciones en Ecosistemas Composable"
+description: "La arquitectura de logística inversa en ecosistemas composable requiere precisión para evitar reembolsos duplicados y garantizar la consistencia."
 seo_title: "Logística Inversa y el Infierno de la Consistencia"
 date: 2026-09-30 09:00:00 -0600
 lang: es

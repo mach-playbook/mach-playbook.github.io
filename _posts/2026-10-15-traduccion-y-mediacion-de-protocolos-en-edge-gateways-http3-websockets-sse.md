@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Mediación de Protocolos en Edge Gateways: Degradación de HTTP/3 a WebSockets y SSE bajo Alta Concurrencia"
+description: "La plataforma experimentó una degradación crítica en latencia durante Cyber Monday debido a la incapacidad de Edge Gateways para mediar HTTP/3, WebSockets."
 seo_title: "Mediación de Protocolos en Edge Gateways"
 date: 2026-10-15 09:00:00 -0600
 lang: es

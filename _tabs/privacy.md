@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
 icon: fas fa-shield-alt
-order: 9
+order: 10
 ---
 
 <div class="lang-block lang-es" markdown="1">

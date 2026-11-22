@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Blindaje Client-Side en Arquitecturas Headless: Content Security Policy Estricto, Nonces Dinámicos y Trusted Types"
+description: "Protege frontends Headless frente a ataques XSS y exfiltración estilo ForcedLeak aplicando Content Security Policy estricto, nonces y Trusted Types."
 seo_title: "Blindaje Client-Side en Arquitecturas Headless"
 date: 2026-11-08 09:00:00 -0600
 lang: es

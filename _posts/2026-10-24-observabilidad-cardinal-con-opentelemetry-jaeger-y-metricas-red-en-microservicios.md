@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Dominando la Explosión de Cardinalidad: OpenTelemetry, Jaeger y Métricas RED Bajo Cargas Masivas"
+description: "Dominando la explosión de cardinalidad con OpenTelemetry, Jaeger y métricas RED bajo cargas masivas para evitar fallos de OOMKilled y saturación de I/O."
 seo_title: "Dominando la Explosión de Cardinalidad"
 date: 2026-10-24 09:00:00 -0600
 lang: es

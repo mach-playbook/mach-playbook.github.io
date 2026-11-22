@@ -2,7 +2,8 @@
 mermaid: true
 layout: post
 title: "Mitigación de Denegación de Inventario y Credential Stuffing en Frontends Headless con Cloudflare Turnstile"
-seo_title: "Mitigación de Denegación de Inventario y Credential Stuffing en"
+description: "Mitigación efectiva de Denegación de Inventario y Credential Stuffing en frontends headless con Cloudflare Turnstile, protegiendo APIs críticas sin."
+seo_title: "Mitigación de Denegación de Inventario y Credential Stuffing"
 date: 2026-10-22 09:00:00 -0600
 lang: es
 categories: [Security & Observability]

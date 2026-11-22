@@ -2,6 +2,7 @@
 lang: en
 layout: post
 title: "The Saga Pattern: Managing Distributed Transactions Without Two-Phase Commit"
+description: "Learn how the Saga Pattern manages distributed transactions in microservices without Two-Phase Commit, ensuring eventual consistency and avoiding single."
 seo_title: "The Saga Pattern: Managing Distributed Transactions Without"
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600
@@ -72,11 +73,6 @@ In orchestration, a dedicated **Saga Orchestrator** service (or framework like T
 1. **Compensating Transactions Must Be Idempotent**: Compensating commands ($C_n$) may be retried multiple times over unstable networks. Ensure handlers can be invoked repeatedly without double-refunding or corrupting state.
 2. **Use the Transactional Outbox Pattern**: When committing a local transaction, write the outgoing domain event to a local `outbox` table in the same database transaction, ensuring events are never lost if the message broker experiences a temporary outage.
 3. **Handle Eventual Consistency in UI**: Design frontend user interfaces to reflect intermediate state (e.g., displaying "Processing Order..." rather than immediately confirming success) while the Saga completes asynchronously.
-
-## Conclusion
-
-The Saga pattern is an essential architectural design pattern for maintaining data integrity in cloud-native microservice systems. By choosing between event choreography and centralized orchestration, enforcing idempotency, and designing robust compensating workflows, software architects achieve fault-tolerant eventual consistency across distributed boundaries.
-
 
 ---
 
@@ -210,3 +206,9 @@ export class OrderSagaOrchestrator<TContext> {
 * [ ] Dead Letter Queues (DLQ) configured for failed compensations with active PagerDuty alerting.
 * [ ] Isolation anomalies (e.g., dirty reads during in-flight sagas) addressed using semantic locks.
 * [ ] Load tests validate that rollback sequences execute successfully under simulated downstream latency.
+
+---
+
+## Conclusion
+
+The Saga pattern is an essential architectural design pattern for maintaining data integrity in cloud-native microservice systems. By choosing between event choreography and centralized orchestration, enforcing idempotency, and designing robust compensating workflows, software architects achieve fault-tolerant eventual consistency across distributed boundaries.

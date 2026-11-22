@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Eliminación de Cumulative Layout Shift (CLS) en A/B Testing: Arquitectura Edge-Native con HTMLRewriter y Multi-Origin Routing"
+description: "Optimiza el CLS en A/B Testing con Edge-Native y HTMLRewriter, evitando FOOC y mejorando el Page Experience en comercio headless."
 seo_title: "Eliminación de Cumulative Layout Shift (CLS) en A/B Testing"
 date: 2026-11-06 09:00:00 -0600
 lang: es

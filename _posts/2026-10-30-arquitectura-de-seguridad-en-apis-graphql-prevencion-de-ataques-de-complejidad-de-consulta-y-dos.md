@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Mitigación de Denegación de Servicio en GraphQL: Análisis de Costes de Consulta y Defensa en Profundidad en el Edge"
+description: "Mitigación de Denegación de Servicio en GraphQL: análisis de costes de consulta y defensa en profundidad en el edge para prevenir ataques con expansión."
 seo_title: "Mitigación de Denegación de Servicio en GraphQL"
 date: 2026-10-30 09:00:00 -0600
 lang: es

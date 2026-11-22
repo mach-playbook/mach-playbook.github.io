@@ -2,6 +2,7 @@
 lang: en
 layout: post
 title: "Event-Driven Architecture in E-Commerce: Async Messaging for Orders, Inventory, and Shipping"
+description: "Event-Driven Architecture improves e-commerce by using async messaging for orders, inventory, and shipping, enhancing reliability and scalability."
 seo_title: "Event-Driven Architecture in E-Commerce"
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600
@@ -66,11 +67,6 @@ Domain events must represent immutable facts that occurred in the business:
   }
 }
 ```
-
-## Conclusion
-
-Event-Driven Architecture is the foundation of high-concurrency e-commerce systems. By decoupling checkout execution from background operations using asynchronous message streams, platforms achieve sub-second checkout speeds, total fault isolation, and effortless scalability.
-
 
 ---
 
@@ -201,3 +197,9 @@ export async function createOrderWithOutbox(
 * [ ] Dead Letter Queues (DLQ) configured on all topic consumers with alerting thresholds.
 * [ ] Partition keys selected carefully (e.g., `customerId` or `orderId`) to guarantee order preservation where required.
 * [ ] End-to-end distributed tracing spans propagated across Kafka message headers (`traceparent`).
+
+---
+
+## Conclusion
+
+Event-Driven Architecture is the foundation of high-concurrency e-commerce systems. By decoupling checkout execution from background operations using asynchronous message streams, platforms achieve sub-second checkout speeds, total fault isolation, and effortless scalability.

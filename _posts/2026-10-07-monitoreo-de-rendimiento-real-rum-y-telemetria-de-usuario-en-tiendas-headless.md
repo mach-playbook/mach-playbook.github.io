@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Puntos Ciegos en la Observabilidad Headless: Correlación de Telemetría RUM y Trazabilidad Distribuida de Extremo a Extremo"
+description: "La observabilidad headless enfrenta puntos ciegos al no detectar bloqueos en el hilo principal causados por contención de recursos y re-renders infinitos."
 seo_title: "Puntos Ciegos en la Observabilidad Headless"
 date: 2026-10-07 09:00:00 -0600
 lang: es

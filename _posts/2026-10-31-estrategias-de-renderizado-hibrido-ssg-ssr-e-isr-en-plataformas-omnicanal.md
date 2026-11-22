@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Latencia en el Edge: Resiliencia y Consistencia en Renderizado Híbrido para E-Commerce de Alta Concurrencia"
+description: "Optimizamos la resiliencia y consistencia en renderizado híbrido para e-commerce de alta concurrencia, reduciendo latencias y errores en picos de tráfico."
 seo_title: "Latencia en el Edge: Resiliencia y Consistencia en Renderizado"
 date: 2026-10-31 09:00:00 -0600
 lang: es

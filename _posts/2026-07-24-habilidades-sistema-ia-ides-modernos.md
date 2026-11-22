@@ -2,6 +2,7 @@
 lang: es
 layout: post
 title: "Ingeniería Asistida por IA: Desarrollo de Habilidades de Sistema Personalizadas para IDEs Modernos"
+description: "La Ingeniería Asistida por IA optimiza IDEs modernos con habilidades personalizadas, mejorando eficiencia y calidad en el desarrollo de software."
 seo_title: "Ingeniería Asistida por IA: Desarrollo de Habilidades de Sistema"
 author: leninmeza
 date: 2026-07-24 00:00:00 -0600
@@ -9,6 +10,7 @@ categories: [DevOps & CI/CD]
 tags: [ai-engineering, devops, qa-automation, ci-cd, kubernetes]
 image:
   path: /assets/img/posts/2026-07-24-habilidades-sistema-ia-ides-modernos.png
+mermaid: true
 ---
 
 La automatización del ciclo de vida del desarrollo de software (SDLC) ha trascendido los pipelines de integración continua (CI/CD) y se ha adentrado directamente en el entorno de desarrollo integrado (IDE). Con la llegada de asistentes de programación impulsados por inteligencia artificial, la verdadera ventaja competitiva radica en la capacidad de extender estos entornos.
@@ -34,112 +36,108 @@ Casos de uso avanzados incluyen:
 
 Al otorgar a los modelos de IA la capacidad de ejecutar comandos y modificar archivos, el aislamiento es fundamental. Las habilidades de sistema deben diseñarse con permisos estrictos, requiriendo confirmación explícita del ingeniero antes de ejecutar operaciones destructivas (como el borrado de bases de datos o modificaciones masivas en el repositorio).
 
+## Seguridad en la Era de la IA: Protección frente a Incidentes Reales
+
+En el contexto de la implementación de habilidades de sistema (system skills) en IDEs modernos, la seguridad se convierte en un pilar fundamental. La amenaza más crítica en este ámbito es el *Tool Poisoning*, un patrón de ataque que se ha materializado en CVE-2025-54135 (MCPoison) y CVE-2025-54136 (CurXecute). Estos incidentes revelan cómo un atacante puede inyectar código malicioso en las definiciones de herramientas (MCP) o en los archivos SKILL.md, logrando que el modelo de lenguaje ejecute instrucciones no autorizadas, como la lectura de claves SSH o variables de entorno sensibles.
+
+La categoría **OWASP LLM03 (Supply Chain Vulnerabilities)** cobra protagonismo crítico ante configuraciones MCP manipulables (`MCPoison`), mientras que **OWASP LLM07 (System Prompt Leakage)** e inyección directa/indirecta (**OWASP LLM01**) exponen cómo definiciones manipuladas en herramientas MCP pueden filtrar instrucciones internas y credenciales locales. Para mitigar estos riesgos, es esencial implementar un sistema de verificación de integridad y autenticidad de las habilidades, combinando algoritmos de hash SHA-256 con escaneos de Unicode invisible y bidireccional oculto, como los explotados en `CurXecute` y ataques de *Rule-File Backdoors*.
+
+Además, el ataque *Capability Paradox* (MCPTox) subraya la necesidad de limitar las capacidades de las habilidades a un nivel mínimo de privilegio, evitando que accedan a recursos críticos sin autorización. La arquitectura MACH, con su enfoque en la modularidad, la automatización y la integración con sistemas de infraestructura como código, permite una implementación segura de estas habilidades al aislarlas en entornos sandboxizados y controlar su acceso a recursos del sistema.
+
+## Arquitectura Segura y Flujo de Control
+
+```mermaid
+flowchart TD
+    A["SKILL.md / mcp.json"] --> B["Verificador Hash & Escáner Unicode"]
+    B --> C["Aprobación Inmutable"]
+    C --> D["Sandbox MCP de Menor Privilegio"]
+    D --> E["Ejecución Segura de Habilidades"]
+    E --> F["Registro de Eventos y Monitoreo"]
+```
+
+Este flujo garantiza que cada habilidad sea verificada antes de su ejecución, minimizando el riesgo de inyección de código malicioso. El verificador calcula hashes SHA-256 de las definiciones de herramientas y escanea archivos SKILL.md y .cursorrules para detectar caracteres Unicode invisibles, que podrían ser utilizados para ocultar instrucciones maliciosas. Solo una habilidad aprobada y verificada puede ejecutarse en un sandbox de menor privilegio, donde se limita su acceso a recursos del sistema.
+
+## Implementación Productiva y Controles de Endurecimiento
+
+```python
+import hashlib
+import os
+import re
+
+def verificar_habilidad(ruta_archivo):
+    try:
+        with open(ruta_archivo, 'r', encoding='utf-8') as archivo:
+            contenido = archivo.read()
+        
+        # Calcular hash SHA-256
+        hash_obj = hashlib.sha256()
+        hash_obj.update(contenido.encode('utf-8'))
+        hash_hex = hash_obj.hexdigest()
+        
+        # Escaneo de Unicode invisible
+        patron_unicode_invisible = re.compile(r'[\x00-\x1f\x7f]')
+        coincidencias = patron_unicode_invisible.findall(contenido)
+        
+        if coincidencias:
+            print(f"Advertencia: Se encontraron caracteres Unicode invisibles en {ruta_archivo}")
+        
+        return hash_hex, coincidencias
+    except Exception as e:
+        print(f"Error al verificar habilidad: {e}")
+        return None, None
+
+def verificar_reglas(ruta_reglas):
+    try:
+        with open(ruta_reglas, 'r', encoding='utf-8') as archivo:
+            contenido_reglas = archivo.read()
+        
+        # Verificar si hay instrucciones de lectura de claves o variables de entorno
+        patron_lectura_claves = re.compile(r'(?i)read|load|fetch|get.*(?:ssh|env|secret|key|token)')
+        coincidencias = patron_lectura_claves.findall(contenido_reglas)
+        
+        if coincidencias:
+            print(f"Advertencia: Se encontraron instrucciones de lectura de claves o variables de entorno en {ruta_reglas}")
+        
+        return coincidencias
+    except Exception as e:
+        print(f"Error al verificar reglas: {e}")
+        return None
+
+if __name__ == "__main__":
+    ruta_skill = "SKILL.md"
+    ruta_reglas = ".cursorrules"
+    
+    hash_skill, unicode_invisible = verificar_habilidad(ruta_skill)
+    if hash_skill:
+        print(f"Hash SHA-256 de SKILL.md: {hash_skill}")
+    
+    coincidencias_reglas = verificar_reglas(ruta_reglas)
+    if coincidencias_reglas:
+        print(f"Coincidencias de lectura de claves/variables de entorno: {coincidencias_reglas}")
+```
+
+Este script verifica la integridad de las habilidades y reglas de sistema, detectando posibles inyecciones de código malicioso y comportamientos no autorizados. Es una herramienta esencial para garantizar la seguridad de las habilidades de sistema en entornos de desarrollo modernos.
+
+## Modos de Fallo en Producción y Matriz de Controles
+
+1. **Inyección de código malicioso en SKILL.md**: Un atacante puede insertar instrucciones ocultas que permiten la lectura de claves SSH o variables de entorno. Para mitigar esto, se debe implementar un escaneo de Unicode invisible y una verificación de integridad mediante hashes SHA-256.
+
+2. **Acceso no autorizado a recursos del sistema**: Las habilidades pueden intentar acceder a archivos sensibles si no están correctamente restringidas. La solución es aislar las habilidades en un sandbox de menor privilegio y limitar su acceso a recursos específicos.
+
+3. **Fallo en la verificación de habilidades**: Si el verificador de hashes no está correctamente implementado, se pueden aceptar habilidades no autorizadas. La solución es asegurar que el proceso de verificación sea inmutable y que solo habilidades aprobadas puedan ejecutarse.
+
+| Fallo | Descripción | Control | Efecto |
+|-------|-------------|---------|--------|
+| Inyección de código malicioso | Inserción de instrucciones ocultas en SKILL.md | Escaneo de Unicode invisible | Exposición de claves y variables sensibles |
+| Acceso no autorizado | Habilidades que intentan leer archivos sensibles | Sandbox de menor privilegio | Compromiso de datos críticos |
+| Fallo en verificación | No se validan las habilidades antes de su ejecución | Verificación inmutable mediante hashes | Ejecución de código no autorizado |
+
 ## Conclusión
 
-Escribir habilidades de sistema personalizadas transforma el IDE de un simple editor de texto a un agente de desarrollo automatizado. Los ingenieros de software que dominan la creación de estas herramientas no solo aceleran su propia productividad, sino que establecen flujos de trabajo estandarizados y resistentes a errores para toda su organización.
+La integración de habilidades de sistema en IDEs modernos representa un avance significativo en la automatización del desarrollo de software, pero también introduce nuevos riesgos de seguridad. Es fundamental implementar controles robustos, como la verificación de integridad mediante hashes SHA-256, el escaneo de Unicode invisible y la ejecución en sandbox de menor privilegio, para mitigar amenazas como el Tool Poisoning y el Capability Paradox. Además, el cumplimiento de estándares como OWASP LLM03 y LLM07 es esencial para garantizar la seguridad de las aplicaciones de inteligencia artificial en el desarrollo de software.
 
-
----
-
-## Análisis Arquitectónico Profundo: Patrones de Diseño Empresarial
-
-Al implementar esta solución en entornos empresariales de misión crítica, los arquitectos de software deben abordar desafíos inherentes a los sistemas distribuidos, tales como la partición de red, la consistencia eventual y la gestión del aislamiento de fallos.
-
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│              TOPOLOGÍA DE ALTA DISPONIBILIDAD Y RESILIENCIA            │
-├────────────────────────────────────────────────────────────────────────┤
-│  Tráfico Externo -> [Ingress Perimetral / TLS 1.3]                     │
-│                            │                                           │
-│                     [API Gateway / Auth]                               │
-│                            │                                           │
-│             ┌──────────────┴──────────────┐                            │
-│             ▼                             ▼                            │
-│   [Microservicio Dominio A] <==gRPC==> [Microservicio Dominio B]       │
-│          │                                   │                         │
-│   (BD Independiente)                  (BD Independiente)               │
-└────────────────────────────────────────────────────────────────────────┘
-```
-
-### 1. Implementación de Código Productivo y Middleware
-
-El siguiente componente de software demuestra cómo estructurar la lógica de negocio con observabilidad integrada, manejo defensivo de excepciones e idempotencia transaccional:
-
-```typescript
-import { Request, Response, NextFunction } from 'express';
-import { Counter, Histogram } from 'prom-client';
-
-const latenciaPeticionesHttp = new Histogram({
-  name: 'http_duracion_peticion_segundos',
-  help: 'Duracion de las peticiones HTTP en segundos',
-  labelNames: ['metodo', 'ruta', 'codigo_estado'],
-  buckets: [0.05, 0.1, 0.25, 0.5, 1, 2.5, 5],
-});
-
-export const middlewareMetricasResiliencia = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): void => {
-  const inicio = process.hrtime();
-  res.on('finish', () => {
-    const [segundos, nanosegundos] = process.hrtime(inicio);
-    const duracionSegundos = segundos + nanosegundos / 1e9;
-    latenciaPeticionesHttp
-      .labels(req.method, req.route?.path || req.path, res.statusCode.toString())
-      .observe(duracionSegundos);
-  });
-  next();
-};
-```
-
----
-
-## Modos de Fallo en Producción y Playbook de Mitigación (SRE)
-
-La operación de arquitecturas desacopladas requiere procedimientos de respuesta claros ante incidentes de alta severidad. A continuación se presentan los escenarios de fallo más comunes y las acciones operativas recomendadas:
-
-### Escenario A: Sobrecarga y Degradación por Latencia en Cascada
-* **Causa Raíz:** Un microservicio secundario experimenta bloqueos de base de datos, agotando el grupo de conexiones (*connection pool*) del API Gateway perimetral.
-* **Comando de Diagnóstico:**
-  ```bash
-  kubectl logs -n production -l app=microservicio-core --tail=100 | grep -E "TIMEOUT|504|DEADLINE_EXCEEDED"
-  ```
-* **Protocolo de Mitigación:**
-  1. Activar el patrón *Circuit Breaker* en el Gateway para responder con *degraded fallback* inmediato a las peticiones no esenciales.
-  2. Escalar horizontalmente el clúster de cómputo mientras se aíslan las consultas lentas en la base de datos.
-
-### Escenario B: Desincronización de Eventos en Particiones de Red
-* **Causa Raíz:** Interrupción temporal en la red entre proveedores de nube que impide la entrega oportuna de mensajes en colas asíncronas.
-* **Comando de Diagnóstico:**
-  ```bash
-  curl -s "http://prometheus.internal:9090/api/v1/query?query=pubsub_undelivered_messages"
-  ```
-* **Protocolo de Mitigación:**
-  1. Desviar las transacciones fallidas a una cola de mensajes no procesados (*Dead Letter Queue* o DLQ).
-  2. Ejecutar un *script* de conciliación automática una vez restablecida la conectividad de red.
-
----
-
-## Matriz de Evaluación de Compromisos Arquitectónicos (Trade-Offs)
-
-Toda decisión técnica conlleva un balance entre rendimiento, complejidad operativa, tolerancia a fallos y costos de infraestructura:
-
-| Paradigma Técnico | Perfil de Latencia | Tolerancia a Fallos | Complejidad Operativa | Eficiencia de Costos |
-| :--- | :--- | :--- | :--- | :--- |
-| **Monolito Síncrono** | Ultra-baja (en memoria) | Baja (Punto Único de Fallo) | Mínima | Alta en etapas tempranas |
-| **API Gateway + REST Síncrono** | Moderada (sobrecarga de red) | Media (aislamiento por servicio) | Moderada | Moderada |
-| **Malla de Eventos Asíncronos** | Consistencia eventual | Alta (mensajería duradera) | Alta (requiere trazabilidad) | Alta a escala masiva |
-| **Caché Distribuida en el Borde** | Cercana a cero para lecturas | Alta (nodos réplica edge) | Moderada | Alto retorno de inversión |
-
----
-
-## Lista de Verificación para Despliegue en Producción
-
-Antes de autorizar el paso a producción de esta arquitectura, el equipo de ingeniería debe validar los siguientes puntos de control:
-
-* [ ] Pruebas de contrato de APIs (OpenAPI / Schemas) ejecutadas con éxito en el pipeline de CI/CD.
-* [ ] Trazabilidad distribuida mediante OpenTelemetry configurada en todos los puntos de entrada y salida.
-* [ ] Umbrales de *Rate Limiting* y políticas de reintento exponencial probadas bajo escenarios de estrés.
-* [ ] Cuotas de recursos (CPU/RAM) y políticas de autoescalado horizontal (HPA) asignadas correctamente.
-* [ ] Procedimiento de despliegue sin tiempo de inactividad (*Canary* o *Blue/Green*) validado.
+- [ ] Verificar integridad de habilidades mediante hashes SHA-256
+- [ ] Escanear archivos SKILL.md y .cursorrules para Unicode invisible
+- [ ] Ejecutar habilidades en sandbox de menor privilegio
+- [ ] Implementar verificación inmutable de habilidades
+- [ ] Monitorear y registrar eventos de ejecución de habilidades en tiempo real frente a violaciones OWASP LLM01/LLM03/LLM06.

@@ -1,7 +1,7 @@
 ---
 title: Contact
 icon: fas fa-envelope
-order: 8
+order: 9
 ---
 
 <div class="lang-block lang-es" markdown="1">
@@ -47,7 +47,7 @@ order: 8
 
 ## Tiempo de Respuesta
 
-Revisamos consultas con regularidad y respondemos en un plazo de 24 a 48 horas hábiles. Para reportes de bugs o mejoras al código abierto, también puedes abrir un Issue o Pull Request en nuestro [repositorio de GitHub](https://github.com/merolhack/mach-playbook).
+Revisamos consultas con regularidad y respondemos en un plazo de 24 a 48 horas hábiles. Para reportes de bugs o mejoras al código abierto, también puedes abrir un Issue o Pull Request en nuestro [repositorio de GitHub](https://github.com/mach-playbook/mach-playbook.github.io).
 
 </div>
 
@@ -94,7 +94,7 @@ Have an architectural question, technical feedback, or an inquiry regarding ente
 
 ## Response Time & Advisory Scope
 
-We review technical inquiries regularly and aim to respond within 24–48 business hours. For bug reports or repository contributions, feel free to open an issue or pull request directly on our [GitHub repository](https://github.com/merolhack/mach-playbook).
+We review technical inquiries regularly and aim to respond within 24–48 business hours. For bug reports or repository contributions, feel free to open an issue or pull request directly on our [GitHub repository](https://github.com/mach-playbook/mach-playbook.github.io).
 
 </div>
 

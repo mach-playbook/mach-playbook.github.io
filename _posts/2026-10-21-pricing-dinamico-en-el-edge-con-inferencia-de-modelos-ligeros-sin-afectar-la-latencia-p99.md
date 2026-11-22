@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Inferencia de Precios Dinámicos en el Edge: Optimizando el p99 mediante WebAssembly y Modelos Cuantizados en Arquitecturas Composable"
+description: "Optimiza el p99 en el edge con WebAssembly y modelos cuantizados para reducir latencia en pricing dinámico durante picos de tráfico."
 seo_title: "Inferencia de Precios Dinámicos en el Edge"
 date: 2026-10-21 09:00:00 -0600
 lang: es

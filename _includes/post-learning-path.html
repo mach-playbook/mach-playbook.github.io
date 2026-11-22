@@ -1,0 +1,73 @@
+{%- comment -%}
+  Contextual Learning Path Next-Step Banner mapping current post into 1 of 4 curated tracks on /playbooks/
+{%- endcomment -%}
+{%- assign p_lang = page.lang | default: 'en' -%}
+{%- assign cats_str = page.categories | join: ',' | downcase -%}
+{%- assign tags_str = page.tags | join: ',' | downcase -%}
+{%- assign p_url = page.url -%}
+
+{%- if cats_str contains 'security' or tags_str contains 'security' or tags_str contains 'ai-engineering' or tags_str contains 'zero-trust' -%}
+  {%- assign track_anchor = '/playbooks/#track-ai-security' -%}
+  {%- assign track_name_es = 'Ruta 1: Seguridad MACH en la Era de la IA' -%}
+  {%- assign track_name_en = 'Track 1: MACH Security in the AI Era' -%}
+  {%- if p_url contains 'spiffe' -%}
+    {%- assign next_url = '/posts/habilidades-sistema-ia-ides-modernos/' -%}
+    {%- assign next_title = 'Seguridad de Habilidades de IA, MCPs y Rule-Files en IDEs Modernos' -%}
+  {%- elsif p_url contains 'habilidades-sistema-ia' -%}
+    {%- assign next_url = '/posts/the-role-of-openapi-in-contract-driven-development/' -%}
+    {%- assign next_title = 'The Role of OpenAPI in Contract-Driven Development & MCP Gateways' -%}
+  {%- else -%}
+    {%- assign next_url = '/posts/seguridad-zero-trust-y-autenticacion-mtls-entre-microservicios-con-spiffe-y/' -%}
+    {%- assign next_title = 'Zero Trust mTLS para Microservicios y Agentes IA con SPIFFE/SPIRE' -%}
+  {%- endif -%}
+{%- elsif cats_str contains 'data' or tags_str contains 'kafka' or tags_str contains 'outbox' or tags_str contains 'sharding' -%}
+  {%- assign track_anchor = '/playbooks/#track-resilience-data' -%}
+  {%- assign track_name_es = 'Ruta 3: Resiliencia, Eventos y Datos Distribuidos' -%}
+  {%- assign track_name_en = 'Track 3: Resilience, Events & Distributed Data' -%}
+  {%- if p_url contains 'resiliencia' -%}
+    {%- assign next_url = '/posts/patron-outbox-transaccional-y-debezium-en-arquitecturas-de-microservicios-distribuidas/' -%}
+    {%- assign next_title = 'Patrón Outbox Transaccional y Debezium en Microservicios Distribuidos' -%}
+  {%- else -%}
+    {%- assign next_url = '/posts/patrones-avanzados-de-resiliencia-y-consistencia-en-arquitecturas-mach-edicion-20260818/' -%}
+    {%- assign next_title = 'Resiliencia y Consistencia en Arquitecturas MACH con Agentes de IA' -%}
+  {%- endif -%}
+{%- elsif cats_str contains 'devops' or tags_str contains 'finops' or tags_str contains 'observability' -%}
+  {%- assign track_anchor = '/playbooks/#track-cloud-finops' -%}
+  {%- assign track_name_es = 'Ruta 4: Cloud-Native, FinOps y Observabilidad' -%}
+  {%- assign track_name_en = 'Track 4: Cloud-Native, FinOps & Observability' -%}
+  {%- if p_url contains 'finops' -%}
+    {%- assign next_url = '/posts/observability-opentelemetry-mach/' -%}
+    {%- assign next_title = 'Observabilidad Cardinal con OpenTelemetry en Arquitecturas MACH' -%}
+  {%- else -%}
+    {%- assign next_url = '/posts/finops-mach-arquitecturas-produccion/' -%}
+    {%- assign next_title = 'FinOps para Arquitecturas MACH: Reducción de Costos Cloud' -%}
+  {%- endif -%}
+{%- else -%}
+  {%- assign track_anchor = '/playbooks/#track-monolith-to-mach' -%}
+  {%- assign track_name_es = 'Ruta 2: De Monolito a Composable MACH' -%}
+  {%- assign track_name_en = 'Track 2: Monolith to Composable MACH' -%}
+  {%- if p_url contains 'strangler' -%}
+    {%- assign next_url = '/posts/ddd-bounded-contexts-mach-avanzado/' -%}
+    {%- assign next_title = 'DDD y Bounded Contexts en Arquitecturas MACH Avanzadas' -%}
+  {%- else -%}
+    {%- assign next_url = '/posts/patron-strangler-fig-como-desmantelar-un-monolito-sap-commerce-o-magento-paso-a-paso/' -%}
+    {%- assign next_title = 'Patrón Strangler Fig: Cómo Desmantelar un Monolito Paso a Paso' -%}
+  {%- endif -%}
+{%- endif -%}
+
+<nav aria-label="Learning Path Navigation" class="card my-3 p-3 border rounded-3">
+  <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2 small">
+    <div>
+      <span class="badge bg-secondary-subtle text-emphasis border me-2">
+        <i class="fas fa-route me-1"></i>{% if p_lang == 'es' %}{{ track_name_es }}{% else %}{{ track_name_en }}{% endif %}
+      </span>
+      <span class="text-muted">
+        {% if p_lang == 'es' %}Siguiente guía recomendada:{% else %}Next recommended guide:{% endif %}
+      </span>
+      <a href="{{ next_url | relative_url }}" class="fw-semibold ms-1">{{ next_title }}</a>
+    </div>
+    <a href="{{ track_anchor | relative_url }}" class="text-nowrap small fw-medium">
+      {% if p_lang == 'es' %}Ver ruta completa{% else %}View full track{% endif %} &rarr;
+    </a>
+  </div>
+</nav>

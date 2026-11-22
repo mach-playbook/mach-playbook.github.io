@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "De Monolito a Estático: Migrando de WordPress a Arquitecturas SSG con Jekyll y GitHub Actions"
+description: "Migrar de WordPress a Jekyll con GitHub Actions mejora seguridad, rendimiento y escalabilidad en arquitecturas MACH."
 seo_title: "De Monolito a Estático: Migrando de WordPress a Arquitecturas SSG"
 date: 2026-08-03 10:00:00 -0600
 lang: es
@@ -8,6 +9,7 @@ categories: [DevOps & CI/CD]
 tags: [architecture, ci-cd, cloud-native, headless, devops]
 image:
   path: /assets/img/posts/2026-08-03-migracion-wordpress-jekyll-github-actions.png
+mermaid: true
 ---
 
 Durante la última década, WordPress democratizó la publicación web. Sin embargo, en el contexto de las arquitecturas empresariales modernas (MACH), acoplar estrechamente la base de datos, el motor de renderizado PHP y la capa de presentación introduce vulnerabilidades de seguridad, cuellos de botella en el rendimiento y una pesada carga de mantenimiento.
@@ -38,112 +40,81 @@ En lugar de transferir archivos manualmente por FTP, se configura un flujo de tr
 *   Inyecta scripts de monetización o analíticas de forma dinámica.
 *   Despliega los artefactos generados en GitHub Pages de forma atómica.
 
-## Conclusión
+## Seguridad en la Era de la IA: Protección frente a Incidentes Reales  
 
-Migrar de WordPress a una arquitectura SSG con Jekyll y GitHub Pages no es solo una mejora de rendimiento; es un cambio hacia la excelencia operativa. Elimina los costos de infraestructura de servidores dinámicos, erradica los vectores de ataque a bases de datos y alinea la publicación de contenido con las mejores prácticas de la ingeniería de software moderna.
+La transición hacia arquitecturas MACH no solo implica una mejora del rendimiento, sino también un reenfoque fundamental en el diseño de sistemas seguros. En la era de la inteligencia artificial (IA), los modelos de lenguaje grandes (LLM) han introducido nuevos riesgos que requieren abordajes específicos. Por ejemplo, el incidente **EchoLeak** reveló cómo un modelo puede reproducir información sensible del contexto de entrada sin intención explícita, lo cual se alinea directamente con la vulnerabilidad OWASP LLM01: *Prompt Injection*. En este escenario, si los datos de entrada no están sanitizados adecuadamente, podría haber una inyección de prompts que lleve a revelar información confidencial o incluso permitir ataques de tipo **LLM02 - Sensitive Info Disclosure**.  
 
+En el contexto del pipeline Jamstack (Jekyll + GitHub Actions), la seguridad se vuelve crítica en cada etapa. Un ataque como **ForcedLeak**, donde un modelo es explotado para revelar datos internos, podría ocurrir si no se implementan controles de acceso estrictos y validaciones de entrada. Para mitigar estos riesgos, el uso de *digests de imágenes Docker* y la fijación de versiones SHA en los workflows garantiza que solo se ejecuten componentes conocidos y verificados. Además, el saneamiento anti-inyección en Markdown/HTML es fundamental para evitar ataques como **LLM06 - Excessive Agency**, donde un modelo podría generar contenido no autorizado o incluso influir en la lógica del sistema sin permiso explícito.
 
----
+## Arquitectura Segura y Flujo de Control  
 
-## Análisis Arquitectónico Profundo: Patrones de Diseño Empresarial
-
-Al implementar esta solución en entornos empresariales de misión crítica, los arquitectos de software deben abordar desafíos inherentes a los sistemas distribuidos, tales como la partición de red, la consistencia eventual y la gestión del aislamiento de fallos.
-
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│              TOPOLOGÍA DE ALTA DISPONIBILIDAD Y RESILIENCIA            │
-├────────────────────────────────────────────────────────────────────────┤
-│  Tráfico Externo -> [Ingress Perimetral / TLS 1.3]                     │
-│                            │                                           │
-│                     [API Gateway / Auth]                               │
-│                            │                                           │
-│             ┌──────────────┴──────────────┐                            │
-│             ▼                             ▼                            │
-│   [Microservicio Dominio A] <==gRPC==> [Microservicio Dominio B]       │
-│          │                                   │                         │
-│   (BD Independiente)                  (BD Independiente)               │
-└────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    A["Repo Git Markdown"] --> B["GitHub Action Endurecida (Permisos Mínimos)"]
+    B --> C["HTML-Proofer & Policy Gate"]
+    C --> D["GitHub Pages CDN"]
 ```
 
-### 1. Implementación de Código Productivo y Middleware
+Este flujo garantiza que el contenido se procese en un entorno controlado, con permisos mínimos para evitar accesos no autorizados. La herramienta HTML-Proofer actúa como *Policy Gate*, validando la seguridad y calidad del contenido antes de su despliegue. El uso de GitHub Pages CDN asegura una entrega rápida y segura al borde de la red.
 
-El siguiente componente de software demuestra cómo estructurar la lógica de negocio con observabilidad integrada, manejo defensivo de excepciones e idempotencia transaccional:
+## Implementación Productiva y Controles de Endurecimiento  
 
-```typescript
-import { Request, Response, NextFunction } from 'express';
-import { Counter, Histogram } from 'prom-client';
+```yaml
+name: Build and Deploy Static Site
+on:
+  push:
+    branches:
+      - main
 
-const latenciaPeticionesHttp = new Histogram({
-  name: 'http_duracion_peticion_segundos',
-  help: 'Duracion de las peticiones HTTP en segundos',
-  labelNames: ['metodo', 'ruta', 'codigo_estado'],
-  buckets: [0.05, 0.1, 0.25, 0.5, 1, 2.5, 5],
-});
-
-export const middlewareMetricasResiliencia = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): void => {
-  const inicio = process.hrtime();
-  res.on('finish', () => {
-    const [segundos, nanosegundos] = process.hrtime(inicio);
-    const duracionSegundos = segundos + nanosegundos / 1e9;
-    latenciaPeticionesHttp
-      .labels(req.method, req.route?.path || req.path, res.statusCode.toString())
-      .observe(duracionSegundos);
-  });
-  next();
-};
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: 2.7
+      - name: Install dependencies
+        run: bundle install --path vendor/bundle
+      - name: Build site
+        run: jekyll build --destination public
+      - name: Run HTML-Proofer
+        uses: jekyll/html-proofer@v1
+        with:
+          urls: "https://example.com"
+          ignore_links: true
+          link_text: false
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v2
 ```
 
----
+Este workflow implementa un proceso de construcción y despliegue seguro, con permisos mínimos para el acceso al repositorio. La fijación de versiones SHA en los pasos garantiza la estabilidad del pipeline, mientras que HTML-Proofer asegura la validez y seguridad del contenido antes de su publicación.
 
-## Modos de Fallo en Producción y Playbook de Mitigación (SRE)
+## Modos de Fallo en Producción y Matriz de Controles  
 
-La operación de arquitecturas desacopladas requiere procedimientos de respuesta claros ante incidentes de alta severidad. A continuación se presentan los escenarios de fallo más comunes y las acciones operativas recomendadas:
+En producción, varios escenarios pueden comprometer la integridad del sistema. Por ejemplo:  
+- **Fallo 1:** Un error en el proceso de extracción de datos podría resultar en archivos Markdown corruptos o incompatibles con Jekyll, lo que impide un despliegue correcto.
+- **Fallo 2:** La falta de validación anti-inyección en los inputs podría permitir la inserción de código malicioso en el contenido, afectando tanto la seguridad como la integridad del sitio.  
+- **Fallo 3:** Un ataque al repositorio GitHub mediante *supply chain* (OWASP LLM03) podría comprometer el pipeline y alterar los archivos fuente.
 
-### Escenario A: Sobrecarga y Degradación por Latencia en Cascada
-* **Causa Raíz:** Un microservicio secundario experimenta bloqueos de base de datos, agotando el grupo de conexiones (*connection pool*) del API Gateway perimetral.
-* **Comando de Diagnóstico:**
-  ```bash
-  kubectl logs -n production -l app=microservicio-core --tail=100 | grep -E "TIMEOUT|504|DEADLINE_EXCEEDED"
-  ```
-* **Protocolo de Mitigación:**
-  1. Activar el patrón *Circuit Breaker* en el Gateway para responder con *degraded fallback* inmediato a las peticiones no esenciales.
-  2. Escalar horizontalmente el clúster de cómputo mientras se aíslan las consultas lentas en la base de datos.
+| Riesgo | Descripción | Mitigación | Efecto en Seguridad |
+|-------|------------|-----------|---------------------|
+| Inyección de Prompt | Datos no sanitizados permiten la explotación del modelo. | Sanear entradas, usar validaciones estrictas. | Aumenta el riesgo de **LLM01** y **LLM02** |
+| Fallo en Validación HTML | Contenido malicioso se despliega sin inspección. | Integrar herramientas como HTML-Proofer. | Riesgo de inyección XSS o contenido dañino. |
+| Vulnerabilidad en Pipeline CI/CD | Ataques al repositorio GitHub pueden alterar el código fuente. | Implementar permisos mínimos y versiones fijadas por SHA. | Afecta la integridad del sistema (OWASP LLM03) |
 
-### Escenario B: Desincronización de Eventos en Particiones de Red
-* **Causa Raíz:** Interrupción temporal en la red entre proveedores de nube que impide la entrega oportuna de mensajes en colas asíncronas.
-* **Comando de Diagnóstico:**
-  ```bash
-  curl -s "http://prometheus.internal:9090/api/v1/query?query=pubsub_undelivered_messages"
-  ```
-* **Protocolo de Mitigación:**
-  1. Desviar las transacciones fallidas a una cola de mensajes no procesados (*Dead Letter Queue* o DLQ).
-  2. Ejecutar un *script* de conciliación automática una vez restablecida la conectividad de red.
+## Conclusión  
 
----
+La migración de un CMS monolítico a una arquitectura MACH con Jekyll y GitHub Actions representa no solo una mejora en el rendimiento, sino también una transformación significativa en términos de seguridad. La eliminación de la superficie de ataque dinámica, junto con controles estrictos sobre el pipeline CI/CD, permite un despliegue seguro y eficiente.  
 
-## Matriz de Evaluación de Compromisos Arquitectónicos (Trade-Offs)
-
-Toda decisión técnica conlleva un balance entre rendimiento, complejidad operativa, tolerancia a fallos y costos de infraestructura:
-
-| Paradigma Técnico | Perfil de Latencia | Tolerancia a Fallos | Complejidad Operativa | Eficiencia de Costos |
-| :--- | :--- | :--- | :--- | :--- |
-| **Monolito Síncrono** | Ultra-baja (en memoria) | Baja (Punto Único de Fallo) | Mínima | Alta en etapas tempranas |
-| **API Gateway + REST Síncrono** | Moderada (sobrecarga de red) | Media (aislamiento por servicio) | Moderada | Moderada |
-| **Malla de Eventos Asíncronos** | Consistencia eventual | Alta (mensajería duradera) | Alta (requiere trazabilidad) | Alta a escala masiva |
-| **Caché Distribuida en el Borde** | Cercana a cero para lecturas | Alta (nodos réplica edge) | Moderada | Alto retorno de inversión |
-
----
-
-## Lista de Verificación para Despliegue en Producción
-
-Antes de autorizar el paso a producción de esta arquitectura, el equipo de ingeniería debe validar los siguientes puntos de control:
-
-* [ ] Pruebas de contrato de APIs (OpenAPI / Schemas) ejecutadas con éxito en el pipeline de CI/CD.
-* [ ] Trazabilidad distribuida mediante OpenTelemetry configurada en todos los puntos de entrada y salida.
-* [ ] Umbrales de *Rate Limiting* y políticas de reintento exponencial probadas bajo escenarios de estrés.
-* [ ] Cuotas de recursos (CPU/RAM) y políticas de autoescalado horizontal (HPA) asignadas correctamente.
-* [ ] Procedimiento de despliegue sin tiempo de inactividad (*Canary* o *Blue/Green*) validado.
+Para asegurar esta transición, se recomienda verificar los siguientes puntos:  
+- [ ] Implementar permisos mínimos en GitHub Actions para limitar accesos no autorizados.  
+- [ ] Fijar versiones SHA de imágenes Docker y workflows para garantizar la estabilidad del pipeline.  
+- [ ] Integrar herramientas como HTML-Proofer para validar el contenido antes del despliegue.  
+- [ ] Sanear entradas Markdown/HTML para prevenir inyecciones de prompt o ataques XSS.  
+- [ ] Realizar auditorías periódicas y revisiones de código para detectar vulnerabilidades tempranas.

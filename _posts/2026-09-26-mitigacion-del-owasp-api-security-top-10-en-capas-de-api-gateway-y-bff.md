@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Mitigación Crítica del OWASP API Security Top 10 en Capas de API Gateway y BFF"
+description: "Mitigación efectiva del OWASP API Security Top 10 mediante validación en API Gateway y BFF para prevenir filtraciones de datos sensibles."
 seo_title: "Mitigación Crítica del OWASP API Security Top 10 en Capas de API"
 date: 2026-09-26 09:00:00 -0600
 lang: es

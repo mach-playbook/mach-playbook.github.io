@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Jerarquías Corporativas Multi-Nivel y Motores de Precios Dinámicos en Composable B2B: Arquitectura de Baja Latencia y Cero Bloqueos"
+description: "Optimiza cálculos de precios en B2B con arquitectura composable de baja latencia, evitando colapsos en jerarquías multi-nivel y bloqueos síncronos."
 seo_title: "Jerarquías Corporativas Multi-Nivel y Motores de Precios Dinámicos"
 date: 2026-10-10 09:00:00 -0600
 lang: es

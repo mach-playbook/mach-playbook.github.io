@@ -2,6 +2,7 @@
 lang: en
 layout: post
 title: "Microservices at Scale: Engineering Debt and System Complexity"
+description: "Explore engineering debt in microservices at scale, from telemetry overhead to distributed tracing challenges, and discover strategies to mitigate system."
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600
 categories: [DevOps & CI/CD]
@@ -68,11 +69,6 @@ Track service health metrics across the organization:
 - Are all services running approved language runtimes?
 - Is code coverage above 80%?
 - Are distributed trace headers enabled on 100% of endpoints?
-
-## Conclusion
-
-Microservices solve organizational scaling problems, but they do not eliminate complexity—they shift it into the network and operational infrastructure. Engineering leaders must actively measure and remediate distributed technical debt through platform engineering, automated contract verification, and pragmatic service boundary consolidation.
-
 
 ---
 
@@ -170,3 +166,9 @@ spec:
 * [ ] Deprecated services assigned a firm sunset date and monitored for active consumer traffic.
 * [ ] Shared binary library dependencies kept minimal to eliminate version lockstep hell.
 * [ ] Architecture health scorecards visible to engineering leadership in Backstage dashboards.
+
+---
+
+## Conclusion
+
+Microservices solve organizational scaling problems, but they do not eliminate complexity—they shift it into the network and operational infrastructure. Engineering leaders must actively measure and remediate distributed technical debt through platform engineering, automated contract verification, and pragmatic service boundary consolidation.

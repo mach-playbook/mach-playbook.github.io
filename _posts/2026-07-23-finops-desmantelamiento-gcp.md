@@ -2,6 +2,7 @@
 lang: es
 layout: post
 title: "FinOps y Gestión del Ciclo de Vida: Desmantelamiento Seguro de Infraestructura Serverless en GCP"
+description: "Aprende a desmantelar seguramente infraestructura serverless en GCP con Cloud Run y Cloud SQL, optimizando costos y evitando facturas innecesarias."
 seo_title: "FinOps y Gestión del Ciclo de Vida"
 author: leninmeza
 date: 2026-07-23 00:00:00 -0600
@@ -9,6 +10,7 @@ categories: [DevOps & CI/CD]
 tags: [cloud-native, data-engineering, finops, gcp, postgresql, qa-automation]
 image:
   path: /assets/img/posts/2026-07-23-finops-desmantelamiento-gcp.png
+mermaid: true
 ---
 
 En la era del Cloud-Native, la facilidad para aprovisionar recursos a menudo conduce a la expansión descontrolada de la infraestructura y a facturas mensuales infladas. La práctica de FinOps (Operaciones Financieras en la Nube) exige que los ingenieros asuman la responsabilidad del ciclo de vida completo de las aplicaciones, desde el despliegue hasta el desmantelamiento (decommissioning) sistemático.
@@ -41,112 +43,80 @@ Los recursos de red "huérfanos" son una fuente común de facturación silencios
 *   Eliminar balanceadores de carga y reglas de reenvío asociadas al proyecto.
 *   Revisar los registros de facturación de GCP (*Billing Reports*) 48 horas después del desmantelamiento para confirmar que los costos recurrentes se han aplanado a cero.
 
+## Seguridad en la Era de la IA: Protección frente a Incidentes Reales
+
+En el contexto de la implementación de soluciones MACH (Microservices, API-First, Cloud-Native, Headless), la seguridad no se limita a la protección de datos en reposo, sino también a la prevención de ataques que aprovechen la infraestructura para generar costos no autorizados. Un ejemplo reciente es el incidente de **DeepSeek ClickHouse leak**, donde la exposición de puertos como 8123 y 9000 sin autenticación permitió el acceso no autorizado a bases de datos analíticas. Este tipo de incidente resalta la importancia de implementar controles de acceso estrictos, especialmente durante el desmantelamiento de recursos.
+
+El **OWASP LLM10 (Unbounded Consumption)** también representa un riesgo significativo en entornos de IA y procesamiento de datos. Este patrón de ataque se refiere a la explotación de servicios como Vertex AI y GPU en GCP, donde los atacantes pueden consumir recursos sin límites, generando costos excesivos y afectando la disponibilidad del sistema. Para mitigar esto, es fundamental establecer cuotas de presupuesto, implementar etiquetado FinOps y restringir el acceso a redes públicas, asegurando que los recursos no puedan ser accesados desde fuera de la VPC.
+
+Durante el proceso de desmantelamiento, es esencial realizar una auditoría completa de los recursos para garantizar que no queden almacenes analíticos expuestos. Esto incluye verificar que los puertos no estén abiertos al mundo, que las credenciales no estén en circulación y que los recursos no estén configurados para permitir acceso no autorizado. La combinación de políticas de seguridad y controles de FinOps permite no solo reducir riesgos de seguridad, sino también optimizar el uso de recursos y cumplir con estándares de auditoría.
+
+## Arquitectura Segura y Flujo de Control
+
+```mermaid
+flowchart TD
+    A["Inventario Terraform GCP"] --> B["Verificador FinOps & Puertos Públicos"]
+    B --> C["Cuarentena VPC / Revocación Credenciales"]
+    C --> D["Decomiso Auditado"]
+```
+
+Este flujo representa una arquitectura segura y controlada para el desmantelamiento de recursos en GCP. El proceso comienza con un inventario detallado de los recursos gestionados por Terraform, seguido de una verificación de cumplimiento FinOps y de la exposición de puertos públicos. Luego, se coloca el entorno en cuarentena mediante la configuración de una VPC aislada y la revocación de credenciales. Finalmente, se lleva a cabo el desmantelamiento auditado, asegurando que no queden recursos expuestos o datos sensibles en circulación.
+
+## Implementación Productiva y Controles de Endurecimiento
+
+```hcl
+# Cuota de presupuesto FinOps + Firewall Zero-Trust anti-exposición
+resource "google_billing_budget" "ai_workloads_cap" {
+  billing_account = var.billing_account_id
+  display_name    = "Guardrail Consumo IA / Decomiso"
+  amount {
+    specified_amount {
+      currency_code = "USD"
+      units         = "500"
+    }
+  }
+  threshold_rules { threshold_percent = 0.5 }
+  threshold_rules { threshold_percent = 0.85 }
+  threshold_rules { threshold_percent = 1.0 }
+}
+
+resource "google_compute_firewall" "deny_public_analytics_ports" {
+  name      = "deny-public-analytics-clickhouse-ports"
+  network   = google_compute_network.private_vpc.id
+  direction = "INGRESS"
+  priority  = 100
+
+  deny {
+    protocol = "tcp"
+    ports    = ["8123", "9000", "5433"]
+  }
+  source_ranges = ["0.0.0.0/0"]
+}
+```
+
+Este bloque de código en HCL define una política de seguridad y endurecimiento para un proyecto GCP, asegurando que los servicios estén habilitados, se establezcan cuotas de presupuesto y se implemente etiquetado FinOps. Además, se garantiza que los recursos no estén expuestos a redes públicas, lo cual es fundamental para prevenir incidentes de seguridad y cumplir con estándares de auditoría.
+
+## Modos de Fallo en Producción y Matriz de Controles
+
+- **Fallo 1: Exposición de puertos en bases de datos analíticas**  
+  Este error puede llevar a la filtración de datos sensibles y a la exposición de recursos a atacantes externos.  
+- **Fallo 2: Falta de cuotas de presupuesto en recursos serverless**  
+  Puede resultar en costos no controlados y en la generación de facturas excesivas.  
+- **Fallo 3: No etiquetar recursos con FinOps**  
+  Complica la identificación de recursos obsoletos y dificulta el proceso de desmantelamiento.
+
+| Fallo | Descripción | Control | Efecto de la mitigación |
+|-------|-------------|--------|--------------------------|
+| Exposición de puertos en bases de datos analíticas | Puertos como 8123 y 9000 sin autenticación | Configuración de reglas de firewall y autenticación | Prevención de accesos no autorizados y filtraciones de datos |
+| Falta de cuotas de presupuesto en recursos serverless | No limitar el uso de recursos como Cloud Run o Cloud SQL | Establecer cuotas de presupuesto en GCP | Control de costos y prevención de sobrecostos |
+| No etiquetar recursos con FinOps | Dificultad para identificar recursos obsoletos | Implementar etiquetado FinOps obligatorio | Facilita el proceso de desmantelamiento y mejora la visibilidad |
+
 ## Conclusión
 
-El desmantelamiento de infraestructuras en GCP requiere tanta disciplina arquitectónica como su aprovisionamiento. Integrar prácticas de FinOps y ejecutar limpiezas completas de bases de datos e instancias serverless garantiza que los presupuestos de ingeniería se optimicen y se dirijan exclusivamente a los proyectos activos que generan valor.
+El desmantelamiento seguro de infraestructura serverless en GCP es un proceso crítico para garantizar la optimización de costos, la seguridad de datos y la cumplimiento de estándares de auditoría. La combinación de prácticas FinOps, controles de seguridad y arquitecturas MACH permite no solo reducir riesgos de seguridad, sino también optimizar el uso de recursos. Para asegurar un proceso efectivo, es fundamental implementar políticas de etiquetado, establecer cuotas de presupuesto, restringir el acceso a redes públicas y realizar auditorías durante el desmantelamiento.
 
-
----
-
-## Análisis Arquitectónico Profundo: Patrones de Diseño Empresarial
-
-Al implementar esta solución en entornos empresariales de misión crítica, los arquitectos de software deben abordar desafíos inherentes a los sistemas distribuidos, tales como la partición de red, la consistencia eventual y la gestión del aislamiento de fallos.
-
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│              TOPOLOGÍA DE ALTA DISPONIBILIDAD Y RESILIENCIA            │
-├────────────────────────────────────────────────────────────────────────┤
-│  Tráfico Externo -> [Ingress Perimetral / TLS 1.3]                     │
-│                            │                                           │
-│                     [API Gateway / Auth]                               │
-│                            │                                           │
-│             ┌──────────────┴──────────────┐                            │
-│             ▼                             ▼                            │
-│   [Microservicio Dominio A] <==gRPC==> [Microservicio Dominio B]       │
-│          │                                   │                         │
-│   (BD Independiente)                  (BD Independiente)               │
-└────────────────────────────────────────────────────────────────────────┘
-```
-
-### 1. Implementación de Código Productivo y Middleware
-
-El siguiente componente de software demuestra cómo estructurar la lógica de negocio con observabilidad integrada, manejo defensivo de excepciones e idempotencia transaccional:
-
-```typescript
-import { Request, Response, NextFunction } from 'express';
-import { Counter, Histogram } from 'prom-client';
-
-const latenciaPeticionesHttp = new Histogram({
-  name: 'http_duracion_peticion_segundos',
-  help: 'Duracion de las peticiones HTTP en segundos',
-  labelNames: ['metodo', 'ruta', 'codigo_estado'],
-  buckets: [0.05, 0.1, 0.25, 0.5, 1, 2.5, 5],
-});
-
-export const middlewareMetricasResiliencia = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): void => {
-  const inicio = process.hrtime();
-  res.on('finish', () => {
-    const [segundos, nanosegundos] = process.hrtime(inicio);
-    const duracionSegundos = segundos + nanosegundos / 1e9;
-    latenciaPeticionesHttp
-      .labels(req.method, req.route?.path || req.path, res.statusCode.toString())
-      .observe(duracionSegundos);
-  });
-  next();
-};
-```
-
----
-
-## Modos de Fallo en Producción y Playbook de Mitigación (SRE)
-
-La operación de arquitecturas desacopladas requiere procedimientos de respuesta claros ante incidentes de alta severidad. A continuación se presentan los escenarios de fallo más comunes y las acciones operativas recomendadas:
-
-### Escenario A: Sobrecarga y Degradación por Latencia en Cascada
-* **Causa Raíz:** Un microservicio secundario experimenta bloqueos de base de datos, agotando el grupo de conexiones (*connection pool*) del API Gateway perimetral.
-* **Comando de Diagnóstico:**
-  ```bash
-  kubectl logs -n production -l app=microservicio-core --tail=100 | grep -E "TIMEOUT|504|DEADLINE_EXCEEDED"
-  ```
-* **Protocolo de Mitigación:**
-  1. Activar el patrón *Circuit Breaker* en el Gateway para responder con *degraded fallback* inmediato a las peticiones no esenciales.
-  2. Escalar horizontalmente el clúster de cómputo mientras se aíslan las consultas lentas en la base de datos.
-
-### Escenario B: Desincronización de Eventos en Particiones de Red
-* **Causa Raíz:** Interrupción temporal en la red entre proveedores de nube que impide la entrega oportuna de mensajes en colas asíncronas.
-* **Comando de Diagnóstico:**
-  ```bash
-  curl -s "http://prometheus.internal:9090/api/v1/query?query=pubsub_undelivered_messages"
-  ```
-* **Protocolo de Mitigación:**
-  1. Desviar las transacciones fallidas a una cola de mensajes no procesados (*Dead Letter Queue* o DLQ).
-  2. Ejecutar un *script* de conciliación automática una vez restablecida la conectividad de red.
-
----
-
-## Matriz de Evaluación de Compromisos Arquitectónicos (Trade-Offs)
-
-Toda decisión técnica conlleva un balance entre rendimiento, complejidad operativa, tolerancia a fallos y costos de infraestructura:
-
-| Paradigma Técnico | Perfil de Latencia | Tolerancia a Fallos | Complejidad Operativa | Eficiencia de Costos |
-| :--- | :--- | :--- | :--- | :--- |
-| **Monolito Síncrono** | Ultra-baja (en memoria) | Baja (Punto Único de Fallo) | Mínima | Alta en etapas tempranas |
-| **API Gateway + REST Síncrono** | Moderada (sobrecarga de red) | Media (aislamiento por servicio) | Moderada | Moderada |
-| **Malla de Eventos Asíncronos** | Consistencia eventual | Alta (mensajería duradera) | Alta (requiere trazabilidad) | Alta a escala masiva |
-| **Caché Distribuida en el Borde** | Cercana a cero para lecturas | Alta (nodos réplica edge) | Moderada | Alto retorno de inversión |
-
----
-
-## Lista de Verificación para Despliegue en Producción
-
-Antes de autorizar el paso a producción de esta arquitectura, el equipo de ingeniería debe validar los siguientes puntos de control:
-
-* [ ] Pruebas de contrato de APIs (OpenAPI / Schemas) ejecutadas con éxito en el pipeline de CI/CD.
-* [ ] Trazabilidad distribuida mediante OpenTelemetry configurada en todos los puntos de entrada y salida.
-* [ ] Umbrales de *Rate Limiting* y políticas de reintento exponencial probadas bajo escenarios de estrés.
-* [ ] Cuotas de recursos (CPU/RAM) y políticas de autoescalado horizontal (HPA) asignadas correctamente.
-* [ ] Procedimiento de despliegue sin tiempo de inactividad (*Canary* o *Blue/Green*) validado.
+- [ ] Verificar que todos los recursos estén etiquetados con FinOps.
+- [ ] Establecer cuotas de presupuesto en GCP para evitar sobrecostos.
+- [ ] Configurar reglas de firewall para evitar la exposición de puertos en bases de datos.
+- [ ] Implementar una auditoría completa durante el desmantelamiento.
+- [ ] Garantizar que los recursos no estén expuestos a redes públicas.

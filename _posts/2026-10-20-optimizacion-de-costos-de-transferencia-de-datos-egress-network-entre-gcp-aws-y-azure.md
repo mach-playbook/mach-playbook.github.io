@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "La Hemorragia Silenciosa del Egress: Ingeniería de Tráfico y Unit Economics en Arquitecturas Multi-Cloud"
+description: "La Hemorragia Silenciosa del Egress: Cómo optimizar costos en arquitecturas multi-cloud con ingeniería de tráfico y unit economics."
 seo_title: "La Hemorragia Silenciosa del Egress"
 date: 2026-10-20 09:00:00 -0600
 lang: es

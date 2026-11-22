@@ -2,7 +2,8 @@
 mermaid: true
 layout: post
 title: "CDC de Alta Resiliencia: Sincronizando ERPs Legados y Almacenes de Lectura con Debezium y Kafka"
-seo_title: "CDC de Alta Resiliencia: Sincronizando ERPs Legados y Almacenes de"
+description: "Sincroniza ERPs legados y almacenes de lectura con Debezium y Kafka para mejorar la resiliencia y evitar degradaciones en sistemas críticos durante picos."
+seo_title: "CDC de Alta Resiliencia: Sincronizando ERPs con Debezium"
 date: 2026-10-09 09:00:00 -0600
 lang: es
 categories: [Data Engineering]

@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Blindaje de Identidad Criptográfica: Gobernanza Zero Trust y mTLS en Clústeres Kubernetes Multi-Tenant de Alta Densidad"
+description: "Protege clústeres Kubernetes multi-tenant con blindaje criptográfico, Zero Trust y mTLS para evitar brechas de seguridad en entornos de alta densidad."
 seo_title: "Blindaje de Identidad Criptográfica"
 date: 2026-10-08 09:00:00 -0600
 lang: es

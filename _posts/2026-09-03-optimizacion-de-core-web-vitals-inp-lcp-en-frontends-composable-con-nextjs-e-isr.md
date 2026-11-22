@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Optimización de Core Web Vitals (INP, LCP) en Frontends Composable con Next.js e ISR"
+description: "Optimiza Core Web Vitals INP y LCP en Frontends Composable con Next.js e ISR, evitando la fragmentación de APIs en arquitecturas MACH."
 seo_title: "Optimización de Core Web Vitals (INP, LCP) en Frontends Composable"
 date: 2026-09-03 09:00:00 -0600
 lang: es

@@ -2,7 +2,8 @@
 mermaid: true
 layout: post
 title: "Matriz de Decisión: Construir vs Comprar (Build vs Buy) en Ecosistemas Composable"
-seo_title: "Matriz de Decisión: Construir vs Comprar (Build vs Buy) en"
+description: "Descubre la matriz de decisión Build vs Buy en ecosistemas composable, optimizada para FinOps, ROI y agilidad técnica en microservicios."
+seo_title: "Matriz de Decisión: Construir vs Comprar en Ecosistemas Composable"
 date: 2026-09-17 09:00:00 -0600
 lang: es
 categories: [Microservicios]

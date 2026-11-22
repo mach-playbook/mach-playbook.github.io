@@ -2,6 +2,7 @@
 lang: en
 layout: post
 title: "The Enterprise MACH Architecture Handbook: Foundations, Trade-offs, and Migration Strategy"
+description: "Discover how MACH architecture—Microservices, API-first, Cloud-native, and Headless—overcomes monoliths for composable enterprise systems."
 seo_title: "The Enterprise MACH Architecture Handbook"
 author: leninmeza
 date: 2024-01-01 12:00:00 +0000

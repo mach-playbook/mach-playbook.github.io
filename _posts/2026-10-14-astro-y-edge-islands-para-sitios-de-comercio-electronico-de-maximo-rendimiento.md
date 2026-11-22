@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Eliminando la Hidratación Masiva: Astro, Edge Islands y Zero-JS en E-Commerce Enterprise"
+description: "Optimiza tu e-commerce headless con Astro, Edge Islands y Zero-JS para mejorar el rendimiento y los Core Web Vitals en transacciones concurrentes."
 seo_title: "Eliminando la Hidratación Masiva"
 date: 2026-10-14 09:00:00 -0600
 lang: es

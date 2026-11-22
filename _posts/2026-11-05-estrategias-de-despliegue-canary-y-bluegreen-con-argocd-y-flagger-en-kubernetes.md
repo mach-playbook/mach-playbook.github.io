@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Validación Progresiva y Cero Downtime: Despliegues Canary y Blue/Green con ArgoCD, Flagger y Service Mesh en Kubernetes"
+description: "Optimiza despliegues en Kubernetes con Canary y Blue/Green usando ArgoCD, Flagger y Service Mesh para evitar caídas y pérdidas millonarias."
 seo_title: "Validación Progresiva y Cero Downtime"
 date: 2026-11-05 09:00:00 -0600
 lang: es

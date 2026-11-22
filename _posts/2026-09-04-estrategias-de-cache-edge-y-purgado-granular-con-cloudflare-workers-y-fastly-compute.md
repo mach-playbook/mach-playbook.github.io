@@ -2,7 +2,8 @@
 mermaid: true
 layout: post
 title: "Más allá del TTL: Estrategias de Caché Edge y Purgado Granular con Cloudflare Workers y Fastly Compute"
-seo_title: "Más allá del TTL: Estrategias de Caché Edge y Purgado Granular con"
+description: "Optimiza tu experiencia de usuario con Edge Computing: Cloudflare Workers y Fastly Compute para caché inteligente y purgados granulares en arquitecturas."
+seo_title: "Estrategias de Caché Edge y Purgado Granular con Cloudflare"
 date: 2026-09-04 09:00:00 -0600
 lang: es
 categories: [Headless & Frontend]

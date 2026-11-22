@@ -1,12 +1,14 @@
 ---
 layout: post
 title: "Trazabilidad Avanzada y Traducción de Gateways en Redes VoIP Core"
+description: "Optimiza la trazabilidad de llamadas y traducción de gateways SIP en redes VoIP core para mejorar SLA y reducir latencia en troubleshooting."
 date: 2026-07-27 14:00:00 -0600
 categories: [Security & Observability]
 tags: [architecture, cloud-native, observability, telecom, security]
 lang: es
 image:
   path: /assets/img/posts/2026-07-27-trazabilidad-avanzada-traduccion-gateways-voip.png
+mermaid: true
 ---
 
 En infraestructuras de telecomunicaciones empresariales y entornos de operadores mayoristas, la latencia en la resolución de problemas (troubleshooting) impacta directamente en los ingresos y en los Acuerdos de Nivel de Servicio (SLA). Administrar redes VoIP que procesan miles de llamadas requiere no solo enrutadores eficientes, sino una visibilidad absoluta de la señalización SIP a través de los diversos saltos de la red.
@@ -56,112 +58,113 @@ En síntesis, la alta disponibilidad y mantenibilidad de una plataforma VoIP may
 - **Instrumentación activa:** Implementar sondas de captura continua que registren eventos anómalos antes de que afecten la experiencia del usuario final.
 - **Normalización estandarizada:** Aplicar políticas de traducción de cabeceras en la capa de frontera (SBC) para aislar la lógica interna de las exigencias heterogéneas de los carriers internacionales.
 
+## Seguridad en la Era de la IA: Protección frente a Incidentes Reales
+
+La evolución de la inteligencia artificial ha introducido nuevos riesgos en las redes VoIP, especialmente en el ámbito de la voz sintetizada y el vishing de alta calidad. Un incidente reciente, identificado como **Voice Deepfake Vishing < 500ms**, ha demostrado cómo atacantes pueden generar llamadas falsas con una latencia inferior a medio segundo, imitando perfectamente la voz de un empleado de una empresa. Este tipo de ataque se enmarca en el **OWASP LLM** (Large Language Model) y puede ser detectado mediante la correlación de cabeceras SIP con el esquema **STIR/SHAKEN**, que permite verificar la autenticidad del remitente. 
+
+Además, el **spoofing Caller ID SIP** sigue siendo una amenaza persistente, especialmente en redes que no implementan protocolos de validación de identidad. Este patrón de ataque se relaciona directamente con el **OWASP API/VoIP anomaly telemetry**, que recomienda la implementación de sistemas de monitoreo en tiempo real para identificar comportamientos anómalos, como llamadas con múltiples `P-Asserted-Identity` o cabeceras `Via` inconsistentes. Para mitigar estos riesgos, es fundamental integrar gateways SIP con **OpenTelemetry** y **SIEM** (Security Information and Event Management), permitiendo la correlación de eventos de red y la generación de alertas tempranas.
+
+En arquitecturas MACH, el enfoque debe ser la **resiliencia y la visibilidad en tiempo real**, combinando herramientas de monitoreo, validación de identidad y detección de anomalías. La implementación de **B2BUA (Back-to-Back User Agent)** como intermediario entre el cliente y el SBC permite la inspección de cabeceras SIP, la validación de STIR/SHAK nadie, y la generación de trazas estructuradas para análisis posterior. Estos controles son esenciales para cumplir con estándares de seguridad como **ISO/IEC 27001** y **NIST SP 800-53**, que exigen la protección de la infraestructura de telecomunicaciones contra ataques de ingeniería social y falsificación de identidad.
+
+## Arquitectura Segura y Flujo de Control
+
+```mermaid
+flowchart TD
+    A["SBC / OpenSIPS"] --> B["OTel SIP Span Extractor"]
+    B --> C["Correlador STIR/SHAKEN & Cadencia"]
+    C --> D["SIEM / Bloqueo Dinámico"]
+    D --> E["B2BUA / Gateway de Validación"]
+    E --> F["Servidor de Medios / API de Facturación"]
+```
+
+Este flujo representa el proceso de validación de identidad y detección de anomalías en una arquitectura MACH. El **SBC / OpenSIPS** actúa como el primer punto de entrada, capturando y analizando el tráfico SIP. El **OTel SIP Span Extractor** extrae información estructurada de las trazas SIP, permitiendo la correlación con datos de STIR/SHAKEN. El **Correlador STIR/SHAKEN & Cadencia** verifica la autenticidad del remitente y detecta patrones de comportamiento anómalos, como llamadas cortas o reintentos de INVITE. Finalmente, el **SIEM / Bloqueo Dinámico** toma decisiones en tiempo real para bloquear o alertar sobre actividades sospechosas, mientras el **B2BUA / Gateway de Validación** asegura la integridad del flujo de llamadas.
+
+## Implementación Productiva y Controles de Endurecimiento
+
+```yaml
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: otel-collector-sip
+  labels:
+    app: otel-collector
+spec:
+  selector:
+    matchLabels:
+      app: otel-collector
+  endpoints:
+  - port: otel-collector
+    interval: 10s
+    scrapeTimeout: 10s
+    metricsPath: /metrics
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: sip-otel-rules
+  labels:
+    prometheus: main
+spec:
+  groups:
+  - name: sip-otel-rules
+    rules:
+    - alert: HighCallRate
+      expr: rate(sip_call_count_total{type="INVITE"}[5m]) > 100
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High call rate detected"
+        description: "The call rate has exceeded the threshold of 100 calls per 5 minutes."
+    - alert: SIPInviteRetries
+      expr: rate(sip_invite_retries_total{type="INVITE"}[5m]) > 5
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High SIP Invite retries"
+        description: "The number of SIP Invite retries has exceeded the threshold of 5 per 5 minutes."
+    - alert: STIRSHAKENValidationFailed
+      expr: count by (caller_id) (sum without (caller_id) (stir_shaken_validation_result{result="failed"}))
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: "STIR/SHAKEN validation failed"
+        description: "A number of SIP calls failed STIR/SHAKEN validation, indicating potential spoofing or deepfake attacks."
+```
+
+Este pipeline de colectores de OpenTelemetry y Prometheus permite la supervisión activa de la red VoIP, detectando anomalías como una tasa elevada de llamadas, reintentos de `INVITE`, o fallos en la validación de STIR/SHAKEN. Estos controles son esenciales para cumplir con los estándares de seguridad y garantizar la integridad del servicio en entornos de alta disponibilidad.
+
+## Modos de Fallo en Producción y Matriz de Controles
+
+1. **Fallo 1: Spoofing Caller ID SIP**  
+   - **Causa:** Atacante modifica la cabecera `P-Asserted-Identity` para imitar una identidad legítima.  
+   - **Impacto:** Posible vishing y suplantación de identidad.  
+   - **Control:** Implementar validación STIR/SHAKEN en los gateways SIP y B2BUA.  
+
+2. **Fallo 2: Llamadas cortas con reintentos de INVITE**  
+   - **Causa:** Ataques de volumen o fallos en la red causan llamadas que no completan el flujo SIP.  
+   - **Impacto:** Aumento de carga en los servidores y posibles bloqueos de la red.  
+   - **Control:** Monitorear la tasa de llamadas y reintentos con Prometheus y alertar en tiempo real.  
+
+3. **Fallo 3: Fallo en la validación de STIR/SHAKEN**  
+   - **Causa:** Configuración incorrecta o falta de certificados válidos en los gateways.  
+   - **Impacto:** No se detectan llamadas falsas, lo que permite el paso de atacantes.  
+   - **Control:** Validar la configuración de STIR/SHAKEN y asegurar la sincronización con el SIEM.
+
+| Fallo | Causa | Impacto | Control |
+|-------|-------|---------|---------|
+| Spoofing Caller ID SIP | Modificación de `P-Asserted-Identity` | Vishing y suplantación | Validación STIR/SHAKEN en gateways |
+| Llamadas cortas con reintentos de INVITE | Ataques de volumen o fallos de red | Carga excesiva y bloqueos | Monitoreo con Prometheus y alertas |
+| Fallo en la validación de STIR/SHAKEN | Configuración incorrecta o certificados inválidos | No detección de llamadas falsas | Validación de configuración y sincronización con SIEM |
+
 ## Conclusión
 
-El éxito operativo de una red VoIP moderna depende en gran medida de la instrumentación y la capacidad del equipo de ingeniería para inspeccionar la señalización a nivel de red. Dominar herramientas de trazabilidad como `sngrep` y aplicar reglas estrictas de traducción de gateways asegura una interoperabilidad fluida con cualquier proveedor global, maximizando la eficiencia del enrutamiento de voz.
+La implementación de arquitecturas MACH en redes VoIP no solo mejora la escalabilidad y la disponibilidad, sino que también permite la integración de controles de seguridad avanzados, como la correlación criptográfica de cabeceras SIP y la detección de anomalías en tiempo real. La combinación de herramientas como OpenTelemetry, Prometheus y SIEM permite una visibilidad total del tráfico y una respuesta rápida ante incidentes críticos, como el Voice Deepfake Vishing o el spoofing Caller ID SIP. Para garantizar la seguridad y la resiliencia, es fundamental seguir un checklist de verificación que incluya:
 
-
----
-
-## Análisis Arquitectónico Profundo: Patrones de Diseño Empresarial
-
-Al implementar esta solución en entornos empresariales de misión crítica, los arquitectos de software deben abordar desafíos inherentes a los sistemas distribuidos, tales como la partición de red, la consistencia eventual y la gestión del aislamiento de fallos.
-
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│              TOPOLOGÍA DE ALTA DISPONIBILIDAD Y RESILIENCIA            │
-├────────────────────────────────────────────────────────────────────────┤
-│  Tráfico Externo -> [Ingress Perimetral / TLS 1.3]                     │
-│                            │                                           │
-│                     [API Gateway / Auth]                               │
-│                            │                                           │
-│             ┌──────────────┴──────────────┐                            │
-│             ▼                             ▼                            │
-│   [Microservicio Dominio A] <==gRPC==> [Microservicio Dominio B]       │
-│          │                                   │                         │
-│   (BD Independiente)                  (BD Independiente)               │
-└────────────────────────────────────────────────────────────────────────┘
-```
-
-### 1. Implementación de Código Productivo y Middleware
-
-El siguiente componente de software demuestra cómo estructurar la lógica de negocio con observabilidad integrada, manejo defensivo de excepciones e idempotencia transaccional:
-
-```typescript
-import { Request, Response, NextFunction } from 'express';
-import { Counter, Histogram } from 'prom-client';
-
-const latenciaPeticionesHttp = new Histogram({
-  name: 'http_duracion_peticion_segundos',
-  help: 'Duracion de las peticiones HTTP en segundos',
-  labelNames: ['metodo', 'ruta', 'codigo_estado'],
-  buckets: [0.05, 0.1, 0.25, 0.5, 1, 2.5, 5],
-});
-
-export const middlewareMetricasResiliencia = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): void => {
-  const inicio = process.hrtime();
-  res.on('finish', () => {
-    const [segundos, nanosegundos] = process.hrtime(inicio);
-    const duracionSegundos = segundos + nanosegundos / 1e9;
-    latenciaPeticionesHttp
-      .labels(req.method, req.route?.path || req.path, res.statusCode.toString())
-      .observe(duracionSegundos);
-  });
-  next();
-};
-```
-
----
-
-## Modos de Fallo en Producción y Playbook de Mitigación (SRE)
-
-La operación de arquitecturas desacopladas requiere procedimientos de respuesta claros ante incidentes de alta severidad. A continuación se presentan los escenarios de fallo más comunes y las acciones operativas recomendadas:
-
-### Escenario A: Sobrecarga y Degradación por Latencia en Cascada
-* **Causa Raíz:** Un microservicio secundario experimenta bloqueos de base de datos, agotando el grupo de conexiones (*connection pool*) del API Gateway perimetral.
-* **Comando de Diagnóstico:**
-  ```bash
-  kubectl logs -n production -l app=microservicio-core --tail=100 | grep -E "TIMEOUT|504|DEADLINE_EXCEEDED"
-  ```
-* **Protocolo de Mitigación:**
-  1. Activar el patrón *Circuit Breaker* en el Gateway para responder con *degraded fallback* inmediato a las peticiones no esenciales.
-  2. Escalar horizontalmente el clúster de cómputo mientras se aíslan las consultas lentas en la base de datos.
-
-### Escenario B: Desincronización de Eventos en Particiones de Red
-* **Causa Raíz:** Interrupción temporal en la red entre proveedores de nube que impide la entrega oportuna de mensajes en colas asíncronas.
-* **Comando de Diagnóstico:**
-  ```bash
-  curl -s "http://prometheus.internal:9090/api/v1/query?query=pubsub_undelivered_messages"
-  ```
-* **Protocolo de Mitigación:**
-  1. Desviar las transacciones fallidas a una cola de mensajes no procesados (*Dead Letter Queue* o DLQ).
-  2. Ejecutar un *script* de conciliación automática una vez restablecida la conectividad de red.
-
----
-
-## Matriz de Evaluación de Compromisos Arquitectónicos (Trade-Offs)
-
-Toda decisión técnica conlleva un balance entre rendimiento, complejidad operativa, tolerancia a fallos y costos de infraestructura:
-
-| Paradigma Técnico | Perfil de Latencia | Tolerancia a Fallos | Complejidad Operativa | Eficiencia de Costos |
-| :--- | :--- | :--- | :--- | :--- |
-| **Monolito Síncrono** | Ultra-baja (en memoria) | Baja (Punto Único de Fallo) | Mínima | Alta en etapas tempranas |
-| **API Gateway + REST Síncrono** | Moderada (sobrecarga de red) | Media (aislamiento por servicio) | Moderada | Moderada |
-| **Malla de Eventos Asíncronos** | Consistencia eventual | Alta (mensajería duradera) | Alta (requiere trazabilidad) | Alta a escala masiva |
-| **Caché Distribuida en el Borde** | Cercana a cero para lecturas | Alta (nodos réplica edge) | Moderada | Alto retorno de inversión |
-
----
-
-## Lista de Verificación para Despliegue en Producción
-
-Antes de autorizar el paso a producción de esta arquitectura, el equipo de ingeniería debe validar los siguientes puntos de control:
-
-* [ ] Pruebas de contrato de APIs (OpenAPI / Schemas) ejecutadas con éxito en el pipeline de CI/CD.
-* [ ] Trazabilidad distribuida mediante OpenTelemetry configurada en todos los puntos de entrada y salida.
-* [ ] Umbrales de *Rate Limiting* y políticas de reintento exponencial probadas bajo escenarios de estrés.
-* [ ] Cuotas de recursos (CPU/RAM) y políticas de autoescalado horizontal (HPA) asignadas correctamente.
-* [ ] Procedimiento de despliegue sin tiempo de inactividad (*Canary* o *Blue/Green*) validado.
+- [ ] Validación de STIR/SHAKEN en todos los gateways SIP y B2BUA.  
+- [ ] Implementación de OpenTelemetry para la correlación de trazas SIP.  
+- [ ] Monitoreo activo con Prometheus y alertas para anomalías de tasa de llamadas.  
+- [ ] Integración con SIEM para detección y bloqueo dinámico de actividades sospechosas.  
+- [ ] Pruebas periódicas de resiliencia y validación de configuraciones de seguridad.

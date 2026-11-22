@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Gobernanza de Contratos y Evolución de Esquemas en Kafka: Prevención de Corrupción de Datos con Avro y Schema Registry"
+description: "Gobernanza de contratos en Kafka con Avro y Schema Registry previene corrupción de datos, asegurando integridad y precisión en procesos B2B."
 seo_title: "Gobernanza de Contratos y Evolución de Esquemas en Kafka"
 date: 2026-10-26 09:00:00 -0600
 lang: es

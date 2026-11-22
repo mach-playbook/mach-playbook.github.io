@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Contratos API Inquebrantables: OpenAPI v3.1 y Validación de Schemas en el Ciclo de Vida CI/CD para Arquitecturas MACH"
+description: "Optimiza tu ciclo de vida CI/CD con OpenAPI v3.1 y validación de schemas para garantizar contratos API inquebrantables en arquitecturas MACH."
 seo_title: "Contratos API Inquebrantables"
 date: 2026-09-09 09:00:00 -0600
 lang: es

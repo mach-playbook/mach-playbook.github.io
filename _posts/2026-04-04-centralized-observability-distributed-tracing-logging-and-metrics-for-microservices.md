@@ -2,7 +2,8 @@
 lang: en
 layout: post
 title: "Centralized Observability: Distributed Tracing, Logging, and Metrics for Microservices"
-seo_title: "Centralized Observability: Distributed Tracing, Logging, and"
+description: "Centralized observability in microservices unifies metrics, structured logs, and distributed tracing with OpenTelemetry for resilient operations."
+seo_title: "Centralized Observability: Tracing, Logging & Metrics"
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600
 categories: [Security & Observability]
@@ -83,11 +84,6 @@ service:
       processors: [batch]
       exporters: [prometheus]
 ```
-
-## Conclusion
-
-Observability is not an afterthought; it is an active architectural requirement. By instrumenting microservices with OpenTelemetry, standardizing on JSON logging with trace propagation, and combining metrics with Jaeger tracing, platform engineering teams gain complete visibility into complex distributed environments.
-
 
 ---
 
@@ -202,3 +198,9 @@ process.on('SIGTERM', () => {
 * [ ] Structured JSON logging enforced with correlated `trace_id` and `span_id` injected into every log entry.
 * [ ] High-cardinality values (UUIDs, tokens, emails) barred from metric label names.
 * [ ] Tail-based sampling configured in collector to drop redundant healthy traces.
+
+---
+
+## Conclusion
+
+Observability is not an afterthought; it is an active architectural requirement. By instrumenting microservices with OpenTelemetry, standardizing on JSON logging with trace propagation, and combining metrics with Jaeger tracing, platform engineering teams gain complete visibility into complex distributed environments.

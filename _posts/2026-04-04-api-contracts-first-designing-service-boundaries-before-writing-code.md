@@ -2,6 +2,7 @@
 lang: en
 layout: post
 title: "API Contracts First: Designing Service Boundaries Before Writing Code"
+description: "Design API contracts first to define clear service boundaries, decouple domain models, and avoid integration friction in microservices."
 seo_title: "API Contracts First: Designing Service Boundaries Before Writing"
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600
@@ -32,11 +33,6 @@ By applying Domain-Driven Design principles during the contract design phase, ar
 ## CI/CD Schema Validation and Linter Enforcements
 
 To maintain API contract hygiene across large organizations, automated schema linting must be integrated directly into CI/CD pipelines. Tools like Spectral parse OpenAPI YAML files on every git pull request, enforcing naming conventions (camelCase vs kebab-case), mandatory error response schemas (RFC 7807 Problem Details), and complete field description coverage before code is merged.
-
-## Conclusion
-
-Contract-First design is not merely a documentation exercise; it is an architectural discipline that protects microservices from tight coupling. Defining service contracts first lays a resilient foundation for long-term scalability and autonomous team execution.
-
 
 ---
 
@@ -156,3 +152,9 @@ describe('Order Service Boundary Contract', () => {
 * [ ] Public contracts defined independently of underlying ORM persistence entities.
 * [ ] Automated consumer contract tests running against Pact Broker on every PR.
 * [ ] Anti-Corruption Layer (ACL) pattern deployed when integrating legacy core monoliths.
+
+---
+
+## Conclusion
+
+Contract-First design is not merely a documentation exercise; it is an architectural discipline that protects microservices from tight coupling. Defining service contracts first lays a resilient foundation for long-term scalability and autonomous team execution.

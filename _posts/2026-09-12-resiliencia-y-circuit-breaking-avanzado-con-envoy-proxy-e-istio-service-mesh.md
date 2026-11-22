@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Más allá de los Retries: Dominando la Resiliencia y el Circuit Breaking Avanzado con Envoy e Istio"
+description: "Descubre cómo Envoy e Istio gestionan resiliencia y circuit breaking en microservicios, evitando fallos en cascada en arquitecturas modernas."
 seo_title: "Más allá de los Retries: Dominando la Resiliencia y el Circuit"
 date: 2026-09-12 09:00:00 -0600
 lang: es

@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Consistencia Eventual Garantizada: Implementando el Patrón Outbox Transaccional con Debezium y Kafka"
+description: "Implementa el patrón Outbox Transaccional con Debezium y Kafka para garantizar consistencia eventual en microservicios distribuidos y evitar errores."
 seo_title: "Consistencia Eventual Garantizada"
 date: 2026-09-07 09:00:00 -0600
 lang: es

@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Blindaje de Checkouts Headless: Tokenización Desacoplada y Cumplimiento PCI-DSS v4.0 SAQ-A"
+description: "Blindaje de checkouts headless con tokenización desacoplada y cumplimiento PCI-DSS v4.0 SAQ-A evita riesgos de seguridad y multas contractuales."
 seo_title: "Blindaje de Checkouts Headless"
 date: 2026-11-02 09:00:00 -0600
 lang: es

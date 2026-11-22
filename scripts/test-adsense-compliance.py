@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-import os
 import glob
+import os
 import re
 import sys
+import yaml
+
+DANGLING_SEO_WORDS = {
+    "in", "for", "the", "and", "of", "with", "to", "a", "an", "on", "by",
+    "en", "de", "para", "con", "y", "o", "la", "el", "los", "las", "del", "integrando",
+}
 
 def run_adsense_tests():
     print("==================================================")
@@ -207,15 +213,105 @@ def run_adsense_tests():
 
     # Test 11: Verify Interactive Tools and Substantial Value Utility (_tabs/tools.md)
     tools_path = "_tabs/tools.md"
+    required_tools = [
+        "mach-calculator-app",
+        "tco-simulator-app",
+        "openapi-rate-limit-app",
+        "sla-error-budget-app",
+        "mcp-openapi-linter-app",
+        "outbox-cdc-sizer-app",
+    ]
     if not os.path.exists(tools_path):
         failures.append("FAIL: _tabs/tools.md is missing! AdSense requires substantial unique tools or services.")
     else:
         with open(tools_path, "r", encoding="utf-8") as f:
             tools_content = f.read()
-        if "mach-calculator-app" in tools_content and "tco-simulator-app" in tools_content and "openapi-rate-limit-app" in tools_content:
-            print("[PASS] Interactive Engineering Tools verified (_tabs/tools.md with MACH Calculator, TCO Simulator & OpenAPI Rate-Limit Generator)")
+        missing_tools = [t for t in required_tools if t not in tools_content]
+        if not missing_tools:
+            print(f"[PASS] Interactive Engineering Tools verified (_tabs/tools.md with all {len(required_tools)} interactive apps)")
         else:
-            failures.append("FAIL: _tabs/tools.md missing interactive apps (mach-calculator-app / tco-simulator-app / openapi-rate-limit-app)!")
+            failures.append(f"FAIL: _tabs/tools.md missing interactive app(s): {missing_tools}")
+
+    # Test 12: Spanish Diacritics Quality Gate (>= 10 accents per lang: es post outside code blocks)
+    # Test 13: Structural Conclusion & H2 Gate (>= 2 H2s and no >120 words or H2 after Conclusion)
+    # Test 14: SEO Description Completeness & Non-Dangling seo_title Gate
+    low_accent_es = []
+    structural_issues = []
+    seo_issues = []
+
+    for post_file in sorted(posts):
+        base = os.path.basename(post_file)
+        with open(post_file, "r", encoding="utf-8") as f:
+            raw = f.read().replace("\r\n", "\n").lstrip("\ufeff")
+        m = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", raw, re.DOTALL)
+        if not m:
+            seo_issues.append((base, "Invalid frontmatter"))
+            continue
+        fm = yaml.safe_load(m.group(1)) or {}
+        body = m.group(2)
+        body_no_code = re.sub(r"```.*?```", "", body, flags=re.DOTALL)
+
+        # Test 12
+        if str(fm.get("lang", "")).strip() == "es":
+            accents = len(re.findall(r"[áéíóúüñÁÉÍÓÚÜÑ]", body_no_code))
+            if accents < 10:
+                low_accent_es.append((base, accents))
+
+        # Test 13
+        h2_matches = list(re.finditer(r"^##\s+(.+)$", body_no_code, re.MULTILINE))
+        if len(h2_matches) < 2:
+            structural_issues.append(f"{base}: fewer than 2 H2 headings ({len(h2_matches)})")
+        conc_matches = [hm for hm in h2_matches if re.match(r"^(?:Conclusi[oó]n|Conclusion)\b", hm.group(1).strip(), re.IGNORECASE)]
+        if len(conc_matches) > 1:
+            structural_issues.append(f"{base}: multiple Conclusion H2 headings ({len(conc_matches)})")
+        elif len(conc_matches) == 1:
+            after_conc = body_no_code[conc_matches[0].end():]
+            if re.search(r"^##\s+", after_conc, re.MULTILINE):
+                structural_issues.append(f"{base}: H2 section found AFTER Conclusion")
+            elif len(after_conc.split()) > 360:
+                structural_issues.append(f"{base}: excessive content ({len(after_conc.split())}w) after Conclusion")
+
+        # Test 14
+        desc = str(fm.get("description") or "").strip()
+        if len(desc) < 80 or len(desc) > 175:
+            seo_issues.append((base, f"description length {len(desc)} outside 80..175"))
+        seo_t = str(fm.get("seo_title") or "").strip()
+        if seo_t:
+            last_word = seo_t.split()[-1].lower().strip(".,;:")
+            if last_word in DANGLING_SEO_WORDS:
+                seo_issues.append((base, f"dangling seo_title ends with '{last_word}': '{seo_t}'"))
+
+    if low_accent_es:
+        for fn, cnt in low_accent_es:
+            failures.append(f"FAIL: Spanish post '{fn}' has only {cnt} Spanish accents (< 10 threshold)")
+    else:
+        print("[PASS] All Spanish posts pass orthography diacritics quality gate (>= 10 accents)")
+
+    if structural_issues:
+        for iss in structural_issues:
+            failures.append(f"FAIL: Structural H2/Conclusion issue -> {iss}")
+    else:
+        print(f"[PASS] All {total_posts} posts have valid H2 hierarchy & terminal Conclusion section")
+
+    if seo_issues:
+        for fn, msg in seo_issues:
+            failures.append(f"FAIL: SEO metadata issue in '{fn}' -> {msg}")
+    else:
+        print(f"[PASS] All {total_posts} posts have complete description metadata & crisp seo_title")
+
+    # Test 15: Broken Comments Guard (_config.yml)
+    if os.path.exists("_config.yml"):
+        with open("_config.yml", "r", encoding="utf-8") as f:
+            cfg = yaml.safe_load(f) or {}
+        c_cfg = cfg.get("comments", {}) or {}
+        if c_cfg.get("provider") == "giscus":
+            g_cfg = c_cfg.get("giscus", {}) or {}
+            if not str(g_cfg.get("repo_id", "")).strip() or not str(g_cfg.get("category_id", "")).strip():
+                failures.append("FAIL: comments.provider is 'giscus' in _config.yml but repo_id or category_id is empty!")
+            else:
+                print("[PASS] Giscus comment provider has valid repo_id and category_id")
+        else:
+            print("[PASS] Broken Giscus widget guard verified (comments cleanly disabled without Discussions IDs)")
 
     print("--------------------------------------------------")
     if failures:

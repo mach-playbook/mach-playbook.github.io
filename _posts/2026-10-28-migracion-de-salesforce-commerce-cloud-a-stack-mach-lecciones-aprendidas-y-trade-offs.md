@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "De Monolito a Composable: Diseccionando la Migración de Salesforce Commerce Cloud a un Stack MACH Enterprise"
+description: "La migración de Salesforce Commerce Cloud a un stack MACH Enterprise mejora escalabilidad y rendimiento en operaciones retail transfronterizas."
 seo_title: "De Monolito a Composable: Diseccionando la Migración de Salesforce"
 date: 2026-10-28 09:00:00 -0600
 lang: es

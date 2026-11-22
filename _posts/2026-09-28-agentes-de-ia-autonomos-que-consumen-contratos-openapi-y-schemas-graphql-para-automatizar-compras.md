@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Mitigación de Ejecuciones Fantasma: Agentes Autónomos Consumiendo Contratos OpenAPI y Schemas GraphQL en E-Commerce"
+description: "Mitigación de ejecuciones fantasma en e-commerce: agentes autónomos consumen OpenAPI y GraphQL sin validación, causando colapso y pérdidas millonarias."
 seo_title: "Mitigación de Ejecuciones Fantasma"
 date: 2026-09-28 09:00:00 -0600
 lang: es

@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Sincronización de Alta Frecuencia en Búsqueda Composable: Resolviendo el Gap de Consistencia entre PIM y Search Engines"
+description: "Sincronización en tiempo real entre PIM y motores de búsqueda para evitar errores en inventario durante picos de tráfico como Black Friday."
 seo_title: "Sincronización de Alta Frecuencia en Búsqueda Composable"
 date: 2026-10-01 09:00:00 -0600
 lang: es

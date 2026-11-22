@@ -2,7 +2,8 @@
 mermaid: true
 layout: post
 title: "Anatomía del Costo Oculto: Atribución FinOps por Transacción en Plataformas Headless Multi-Vendor"
-seo_title: "Anatomía del Costo Oculto: Atribución FinOps por Transacción en"
+description: "Durante Black Friday, un retailer procesó 180,000 pedidos con infraestructura headless, pero el margen operativo cayó 42% por costos ocultos."
+seo_title: "Anatomía del Costo Oculto: Atribución FinOps por Transacción"
 date: 2026-10-11 09:00:00 -0600
 lang: es
 categories: [API Design]

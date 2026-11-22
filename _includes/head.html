@@ -197,6 +197,16 @@
     .border-bottom { border-bottom: 1px solid #2d2d34 !important; }
     .px-1 { padding-right: 0.25rem !important; padding-left: 0.25rem !important; }
     .pb-2 { padding-bottom: 0.5rem !important; }
+    .home-hero-heading {
+      color: #f1f5f9;
+      font-size: 1.15rem;
+      line-height: 1.35;
+      margin-top: 0.25rem;
+      margin-bottom: 0.9rem !important;
+    }
+    html[data-mode="light"] .home-hero-heading {
+      color: #0f172a;
+    }
     #home-lang-filter-bar {
       min-height: 48px;
       height: 48px;
@@ -832,6 +842,8 @@
       {% endif %}
     {% endfor %}
   {% endif %}
+
+  {% include structured-data.html %}
 
   {% include metadata-hook.html %}
 

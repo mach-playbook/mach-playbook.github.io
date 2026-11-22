@@ -2,7 +2,8 @@
 mermaid: true
 layout: post
 title: "Más allá del Límite de RDS: Sharding y Escalabilidad Horizontal en Bases de Datos SQL Distribuidas"
-seo_title: "Más allá del Límite de RDS: Sharding y Escalabilidad Horizontal en"
+description: "Descubre cómo sharding y bases de datos NewSQL distribuidas superan el límite de RDS, logrando escalabilidad horizontal en arquitecturas MACH."
+seo_title: "Sharding y Escalabilidad Horizontal en Bases de Datos SQL"
 date: 2026-09-14 09:00:00 -0600
 lang: es
 categories: [Data Engineering]

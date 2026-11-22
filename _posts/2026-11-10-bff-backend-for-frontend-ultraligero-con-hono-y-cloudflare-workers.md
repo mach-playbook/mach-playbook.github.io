@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "BFF Ultraligero con Hono y Cloudflare Workers: Eliminando la Latencia de Agregación y el Cold Start en Arquitecturas Composable"
+description: "Optimiza tu arquitectura Composable con BFF ultraligero y Cloudflare Workers para reducir latencia y cold starts en tráfico masivo."
 seo_title: "BFF Ultraligero con Hono y Cloudflare Workers"
 date: 2026-11-10 09:00:00 -0600
 lang: es

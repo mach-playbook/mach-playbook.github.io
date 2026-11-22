@@ -98,16 +98,23 @@ The platform integrates Google Analytics 4 (GA4) with real-time data streaming e
 ### B. Lightweight gtag.js Injection (`_includes/analytics/google.html`)
 - **Conditional Loading**: Injected via `_includes/head.html` strictly when `site.analytics.google.id` is configured in `_config.yml`.
 - **Asynchronous Execution**:
-  ```html
-  <script async src="https://www.googletagmanager.com/gtag/js?id={{ site.analytics.google.id }}"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', '{{ site.analytics.google.id }}');
-  </script>
-  ```
+  - Updated `_includes/analytics/google.html` on 2026-11-22 to load `gtag.js` asynchronously right away (removing the prior 7.5s delay so bounce/short organic sessions are captured accurately) while enforcing a strict production hostname guard (`window.location.hostname !== 'mach-playbook.github.io'`) so mirror proxies like `proxy.anoto.io` do not pollute GA4 telemetry. Exposed idempotent `window.loadGtag()` for custom interactive events (`tool_interaction`, `generate_lead`).
 - **Network Optimization**: The global head implements `dns-prefetch` to `https://www.googletagmanager.com`, mitigating third-party DNS and TLS handshake latency on mobile devices while preserving the >90 Performance score.
+
+---
+
+## 8. 2026-11-22 Structural SEO, Sitemap, JSON-LD & Learning Playbooks Upgrades
+
+1. **Canonical Subdomain Choice**: Remains `https://mach-playbook.github.io` (`_config.yml` `url:`) per explicit user decision to defer custom domain purchase; `Gemfile` does not bundle `jekyll-redirect-from`, so all post filenames/slugs remain immutable to protect indexed URLs.
+2. **Heading Hierarchy & Compact Post Utility Bar**:
+   - `_layouts/home.html` and `assets/js/lang-filter.js`: Added a single semantic `<h1>` heading above `#home-lang-filter-bar`, changed post card titles from `<h1>` to `<h2>`, made archive guide count dynamic (`all_posts_count`), and surfaced direct links to `/playbooks/` and `/tools/`.
+   - `_layouts/post.html`: Replaced the bulky top blue language alert box with a slim 1-line utility bar so article prose starts above the fold, and added `{% include inline-tool-cta.html %}` + `{% include post-learning-path.html %}` before the Author Bio Card.
+   - `_config.yml`: Disabled `comments.provider` until GitHub Discussions is explicitly enabled on the repository (`has_discussions: false`).
+3. **Rich JSON-LD Structured Data (`_includes/structured-data.html`)**:
+   - Included in `_includes/head.html`; emits validated `TechArticle` + `Person` (`sameAs` LinkedIn/GitHub/Portfolio) + `BreadcrumbList` on posts, `SoftwareApplication` on `/tools/`, and `ItemList` on `/playbooks/`.
+4. **Secondary Posts Sitemap (`sitemap-posts.xml`) & Updated GEO Corpus**:
+   - Created `sitemap-posts.xml` (`layout: null`, `sitemap: false`) outputting 157 canonical URLs (`/` + 6 core indexable tabs + 150 posts) as a clean diagnostic/submission feed alongside `sitemap.xml`.
+   - Updated `scripts/generate-llms-txt.py` to document all 6 tools and `/playbooks/`.
 
 ---
 

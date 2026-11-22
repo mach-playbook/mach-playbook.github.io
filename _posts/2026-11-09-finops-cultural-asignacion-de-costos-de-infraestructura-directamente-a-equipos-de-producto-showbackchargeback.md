@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Rompiendo el Agujero Negro Cloud: Atribución Granular de Costos, Showback y Chargeback en Arquitecturas Distribuidas"
+description: "Optimiza el control de costos en arquitecturas distribuidas con atribución granular, showback y chargeback para evitar la tragedia de los bienes comunes."
 seo_title: "Rompiendo el Agujero Negro Cloud"
 date: 2026-11-09 09:00:00 -0600
 lang: es

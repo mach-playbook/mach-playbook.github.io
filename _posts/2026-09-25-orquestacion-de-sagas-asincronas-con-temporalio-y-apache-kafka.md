@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Consistencia Eventual sin Dolor: Resolviendo el Infierno de las Sagas Coreografiadas con Temporal.io y Kafka"
+description: "Resuelve inconsistencias en sagas coreografiadas con Temporal.io y Kafka, evitando dolores de cabeza en microservicios."
 seo_title: "Consistencia Eventual sin Dolor"
 date: 2026-09-25 09:00:00 -0600
 lang: es

@@ -2,7 +2,8 @@
 mermaid: true
 layout: post
 title: "Resiliencia de Borde y Patrones de Degradación Elegante ante la Caída de Microservicios Críticos"
-seo_title: "Resiliencia de Borde y Patrones de Degradación Elegante ante la"
+description: "La caída de un microservicio crítico durante Black Friday causó errores 500 y pérdida de ingresos, revelando el riesgo del acoplamiento sincrónico."
+seo_title: "Resiliencia de Borde y Patrones de Degradación Elegante"
 date: 2026-10-25 09:00:00 -0600
 lang: es
 categories: [Microservicios]

@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Más allá del RAG: Arquitectura de Búsqueda Híbrida de Baja Latencia para Catálogos de +100M de SKUs"
+description: "Optimizamos búsqueda híbrida de baja latencia para catálogos de +100M SKUs, equilibrando precisión estructural y relevancia semántica en operaciones."
 seo_title: "Más allá del RAG: Arquitectura de Búsqueda Híbrida de Baja"
 date: 2026-10-03 09:00:00 -0600
 lang: es

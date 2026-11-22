@@ -2,6 +2,7 @@
 lang: en
 layout: post
 title: "Sizing Your Microservices: How to Find the Right Service Granularity"
+description: "Optimize microservice granularity by balancing business domains, team structure, and operational needs to avoid monoliths and nano-services."
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600
 categories: [Microservicios]
@@ -61,11 +62,6 @@ If Service A directly queries or writes to Service B's database tables, your ser
 
 ### Heuristic 3: Transaction Boundary Heuristic
 If a business transaction requires immediate ACID consistency across three operations, those operations belong inside the same service boundary. If eventual consistency is acceptable, split them and coordinate via the Saga pattern.
-
-## Conclusion
-
-Right-sizing microservices is an iterative architectural process, not a one-time decision. When starting new projects, prefer coarser service boundaries (macro-services). It is significantly easier to split a well-structured macro-service later than it is to untangle dozens of tightly coupled nano-services.
-
 
 ---
 
@@ -165,3 +161,9 @@ export function evaluateServiceBoundary(name: string, criteria: GranularityCrite
 * [ ] Internal operations executed in-memory rather than across multiple remote RPC hops.
 * [ ] NodeLocal DNSCache active in Kubernetes to protect CoreDNS from lookup storms.
 * [ ] Service boundary owned by a single cross-functional engineering team.
+
+---
+
+## Conclusion
+
+Right-sizing microservices is an iterative architectural process, not a one-time decision. When starting new projects, prefer coarser service boundaries (macro-services). It is significantly easier to split a well-structured macro-service later than it is to untangle dozens of tightly coupled nano-services.

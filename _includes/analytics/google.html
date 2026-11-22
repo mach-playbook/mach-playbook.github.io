@@ -1,6 +1,8 @@
-<!-- Google tag (gtag.js) - Async Non-Blocking with GPC Consent & 404 Telemetry -->
+<!-- Google tag (gtag.js) - Production Hostname Guard + Non-Blocking Async Load -->
 <script>
   (function() {
+    if (window.location.hostname !== 'mach-playbook.github.io') return;
+
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     window.gtag = gtag;
@@ -27,23 +29,15 @@
     }
     window.loadGtag = loadGtag;
 
+    loadGtag();
+
     document.addEventListener('DOMContentLoaded', function() {
       if (document.title && document.title.indexOf('404') !== -1) {
-        loadGtag();
         gtag('event', 'page_not_found', {
           page_location: window.location.href,
           page_referrer: document.referrer || '(direct)'
         });
       }
     });
-
-    ['scroll', 'touchstart', 'click', 'keydown'].forEach(function(ev) {
-      window.addEventListener(ev, loadGtag, { once: true, passive: true });
-    });
-    if ('requestIdleCallback' in window) {
-      window.requestIdleCallback(function() { setTimeout(loadGtag, 7000); });
-    } else {
-      setTimeout(loadGtag, 7500);
-    }
   })();
 </script>

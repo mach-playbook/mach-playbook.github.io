@@ -2,6 +2,7 @@
 lang: en
 layout: post
 title: "CI/CD Pipelines for Headless Platforms: Independent Deployments Without Breaking the Frontend"
+description: "Ensure backend API deployments don't break frontends in headless platforms with automated contract testing, preview deployments, and canary rollouts."
 seo_title: "CI/CD Pipelines for Headless Platforms"
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600
@@ -57,11 +58,6 @@ When deploying a new version of a backend microservice:
 1. Deploy the new container image alongside the existing version in the production cluster.
 2. Configure the API Gateway (Kong, Apigee, or Kubernetes Gateway API) to route 5% of production traffic to the new container.
 3. Automatically monitor error rates and latency metrics via Prometheus. If error rates increase, rollback traffic routing instantly.
-
-## Conclusion
-
-Decoupled architectures require decoupled CI/CD pipelines. By embedding contract testing, preview environments, and automated canary rollouts into your pipeline, teams deploy frontend and backend changes independently with complete confidence.
-
 
 ---
 
@@ -173,3 +169,9 @@ jobs:
 * [ ] Edge CDN caching configured with stale-while-revalidate to prevent origin cache stampedes.
 * [ ] Automated Playwright / Cypress smoke tests executed against preview environments.
 * [ ] Zero-downtime Blue/Green or Canary cutover strategies active on production clusters.
+
+---
+
+## Conclusion
+
+Decoupled architectures require decoupled CI/CD pipelines. By embedding contract testing, preview environments, and automated canary rollouts into your pipeline, teams deploy frontend and backend changes independently with complete confidence.

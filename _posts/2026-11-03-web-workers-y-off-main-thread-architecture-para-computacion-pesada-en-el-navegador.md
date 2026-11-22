@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Eliminando el Bloqueo de UI: Arquitectura Off-Main-Thread con Web Workers y Transferable Streams en Frontends Headless"
+description: "Optimiza el frontend headless con Web Workers y Transferable Streams para reducir el INP y mejorar la interacción en dispositivos de gama media."
 seo_title: "Eliminando el Bloqueo de UI: Arquitectura Off-Main-Thread con Web"
 date: 2026-11-03 09:00:00 -0600
 lang: es

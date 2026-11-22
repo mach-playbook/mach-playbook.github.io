@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Más allá del Optimistic UI: Arquitectura de Consistencia Causal para Sistemas Headless de Alta Disponibilidad"
+description: "Descubre cómo resolver el \"gap de consistencia eventual\" en sistemas headless con arquitectura de consistencia causal para mejorar la experiencia del."
 seo_title: "Más allá del Optimistic UI: Arquitectura de Consistencia Causal"
 date: 2026-10-12 09:00:00 -0600
 lang: es

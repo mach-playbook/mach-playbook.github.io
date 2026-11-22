@@ -2,7 +2,8 @@
 mermaid: true
 layout: post
 title: "De la Rigidez al Agilismo: Transición de Catálogos Monolíticos a Motores Composable PIM (Akeneo, Pimcore)"
-seo_title: "De la Rigidez al Agilismo: Transición de Catálogos Monolíticos a"
+description: "La transición de catálogos monolíticos a motores composable PIM mejora la agilidad y permite un enriquecimiento de datos más rápido en comercio."
+seo_title: "De la Rigidez al Agilismo: Transición a Motores Composable PIM"
 date: 2026-08-17 09:00:00 -0600
 lang: es
 categories: [Data Engineering]

@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Ruptura de Trazabilidad en Ecosistemas Heterogéneos: Implementando W3C TraceContext a través de HTTP, gRPC, Kafka y Pasarelas SaaS Cerradas"
+description: "La ruptura de trazabilidad en ecosistemas heterogéneos requiere implementar W3C TraceContext en HTTP, gRPC, Kafka y pasarelas SaaS para garantizar."
 seo_title: "Ruptura de Trazabilidad en Ecosistemas Heterogéneos"
 date: 2026-10-17 09:00:00 -0600
 lang: es

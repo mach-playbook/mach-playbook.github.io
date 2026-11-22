@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Mitigación de Vulnerabilidades en APIs Enterprise: Blindaje contra OWASP Top 10 y Gestión Criptográfica de Tokens JWT"
+description: "Mitigación de vulnerabilidades en APIs Enterprise: protege contra OWASP Top 10 y gestiona tokens JWT con criptografía robusta para prevenir ataques BOLA."
 seo_title: "Mitigación de Vulnerabilidades en APIs Enterprise"
 date: 2026-10-06 09:00:00 -0600
 lang: es

@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Arquitectura de UI Agnóstica: Desacoplando la Lógica de Negocio en Sistemas de Diseño Headless para Escala Enterprise"
+description: "La arquitectura de UI agnóstica desacopla la lógica de negocio, permitiendo escalabilidad y reutilización en sistemas headless para empresas."
 seo_title: "Arquitectura de UI Agnóstica"
 date: 2026-10-04 09:00:00 -0600
 lang: es

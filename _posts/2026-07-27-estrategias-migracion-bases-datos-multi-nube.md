@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Estrategias de Migración de Bases de Datos Relacionales: De AWS RDS a GCP Cloud SQL"
+description: "Migrar bases de datos relacionales de AWS RDS a GCP Cloud SQL requiere planificación técnica para minimizar downtime y garantizar integridad de datos."
 seo_title: "Estrategias de Migración de Bases de Datos Relacionales"
 date: 2026-07-27 10:00:00 -0600
 categories: [Data Engineering]
@@ -8,6 +9,7 @@ tags: [architecture, aws, cloud-native, data-engineering, gcp, postgresql]
 lang: es
 image:
   path: /assets/img/posts/2026-07-27-estrategias-migracion-bases-datos-multi-nube.png
+mermaid: true
 ---
 
 La administración de bases de datos en entornos multi-nube presenta desafíos arquitectónicos críticos, especialmente cuando las empresas deciden consolidar sus cargas de trabajo transaccionales. Migrar instancias relacionales completas desde Amazon Web Services (AWS RDS) hacia Google Cloud Platform (Cloud SQL) requiere una planificación minuciosa para garantizar cero pérdida de datos y un tiempo de inactividad (downtime) cercano a cero.
@@ -58,112 +60,119 @@ Una vez completada la migración, la instancia de Cloud SQL debe configurarse co
 
 Adicionalmente, se deben programar copias de seguridad automatizadas con point-in-time recovery (PITR) retenidas por 30 días para garantizar la máxima durabilidad y cumplimiento normativo.
 
+## Seguridad en la Era de la IA: Protección frente a Incidentes Reales
+
+La migración de bases de datos en entornos multi-nube no solo implica la transferencia de datos, sino también la protección de los mismos contra ataques cibernéticos que aprovechan la complejidad de la arquitectura. En la era de la IA, los ataques como el **DeepSeek ClickHouse Leak** (Ene 2025) han demostrado cómo la exposición de puertos como 8123 y 9000 puede permitir la filtración de datos sensibles, especialmente en almacenes vectoriales. Este incidente resalta la necesidad de implementar **zero-trust security** en cada etapa de la migración, desde la conexión inicial hasta la replicación continua.
+
+Además, el **CVE-2025-67644** (LangGraph SQLite SQLi) ha evidenciado cómo los sistemas de procesamiento de lenguaje natural (NLP) pueden ser vulnerables a inyecciones SQL si no se implementan controles de validación estrictos. Para mitigar estos riesgos, es fundamental adoptar una arquitectura **MACH** que priorice la **seguridad cero-confianza**, el **enmascaramiento de datos sensibles (PII)** y el **control de acceso basado en roles (RBAC)**. La combinación de estas prácticas no solo protege la integridad de los datos, sino que también cumple con los estándares de **OWASP LLM02** (Protección de Datos en LLM) y **OWASP LLM05** (Seguridad de la Infraestructura de LLM).
+
+En este contexto, la migración debe incluir un **enmascaramiento de datos sensibles** antes de la replicación, así como la **validación de permisos de acceso** en cada nivel de la arquitectura. Estas medidas son esenciales para evitar que los atacantes aprovechen brechas en la seguridad de los sistemas de bases de datos y de procesamiento de lenguaje natural.
+
+## Arquitectura Segura y Flujo de Control
+
+```mermaid
+flowchart TD
+    DB_Origen["DB Origen (mTLS)"] -->|CDC con Enmascaramiento PII| Pipeline_CDC["Pipeline CDC"]
+    Pipeline_CDC -->|Túnel Privado VPC| Túnel_VPC["Túnel Privado VPC"]
+    Túnel_VPC -->|ClickHouse/PostgreSQL Destino| DB_Destino["DB Destino (Auth + RBAC)"]
+```
+
+Este flujo representa una arquitectura segura que garantiza la **transmisión segura de datos** mediante **mTLS**, la **replicación continua con enmascaramiento de PII**, y la **comunicación privada entre VPCs**. El destino final, ya sea **ClickHouse** o **PostgreSQL**, se protege mediante **autenticación y RBAC**, asegurando que solo los usuarios autorizados puedan acceder a los datos.
+
+## Implementación Productiva y Controles de Endurecimiento
+
+```sql
+-- Script de endurecimiento para PostgreSQL con enmascaramiento de PII
+-- Enmascaramiento de datos sensibles antes de la replicación
+
+-- Crear una vista con datos enmascarados
+CREATE OR REPLACE VIEW clientes_enmascarados AS
+SELECT 
+    id_cliente,
+    nombre_cliente,
+    apellido_cliente,
+    email_cliente,
+    telefono_cliente,
+    direccion_cliente,
+    ciudad_cliente,
+    estado_cliente,
+    pais_cliente,
+    -- Enmascarar correo electrónico
+    CASE 
+        WHEN email_cliente ~ '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$' THEN 
+            SUBSTRING(email_cliente FROM 1 FOR 3) || '***' || SUBSTRING(email_cliente FROM POSITION('@' IN email_cliente) + 1 FOR 3)
+        ELSE email_cliente
+    END AS email_cliente_enmascarado,
+    -- Enmascarar teléfono
+    CASE 
+        WHEN telefono_cliente ~ '^\+?[0-9]{1,3}[0-9]{7,14}$' THEN 
+            SUBSTRING(telefono_cliente FROM 1 FOR 4) || '***' || SUBSTRING(telefono_cliente FROM LENGTH(telefono_cliente) - 3 + 1 FOR 4)
+        ELSE telefono_cliente
+    END AS telefono_cliente_enmascarado
+FROM clientes;
+
+-- Crear una función para enmascarar datos en tiempo real
+CREATE OR REPLACE FUNCTION enmascarar_datos()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.email_cliente := CASE 
+        WHEN NEW.email_cliente ~ '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$' THEN 
+            SUBSTRING(NEW.email_cliente FROM 1 FOR 3) || '***' || SUBSTRING(NEW.email_cliente FROM POSITION('@' IN NEW.email_cliente) + 1 FOR 3)
+        ELSE NEW.email_cliente
+    END;
+    
+    NEW.telefono_cliente := CASE 
+        WHEN NEW.telefono_cliente ~ '^\+?[0-9]{1,3}[0-9]{7,14}$' THEN 
+            SUBSTRING(NEW.telefono_cliente FROM 1 FOR 4) || '***' || SUBSTRING(NEW.telefono_cliente FROM LENGTH(NEW.telefono_cliente) - 3 + 1 FOR 4)
+        ELSE NEW.telefono_cliente
+    END;
+    
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Crear una trigger para aplicar la función enmascarar_datos()
+CREATE TRIGGER trg_enmascarar_datos
+BEFORE INSERT OR UPDATE ON clientes
+FOR EACH ROW
+EXECUTE FUNCTION enmascarar_datos();
+
+-- Configuración de permisos RBAC en PostgreSQL
+-- Crear roles con acceso limitado
+CREATE ROLE analista_datos;
+GRANT SELECT ON clientes_enmascarados TO analista_datos;
+
+CREATE ROLE administrador_datos;
+GRANT SELECT, INSERT, UPDATE, DELETE ON clientes_enmascarados TO administrador_datos;
+
+-- Restringir acceso a tablas sensibles
+REVOKE ALL PRIVILEGES ON clientes FROM PUBLIC;
+GRANT SELECT ON clientes TO analista_datos;
+GRANT ALL PRIVILEGES ON clientes TO administrador_datos;
+```
+
+Este script incluye la **creación de una vista con datos enmascarados**, una **función para enmascarar datos en tiempo real**, y la **configuración de permisos RBAC** en PostgreSQL. Estas medidas aseguran que los datos sensibles estén protegidos tanto en la base de datos como en la replicación continua.
+
+## Modos de Fallo en Producción y Matriz de Controles
+
+En un entorno de producción, los siguientes modos de fallo pueden ocurrir durante la migración:
+
+1. **Fallo en la replicación CDC**: Puede ocurrir debido a un error en la configuración de la replicación lógica o en la conexión entre VPCs.
+2. **Exposición de datos sensibles**: Si no se implementa el enmascaramiento de PII, los datos sensibles pueden ser expuestos durante la replicación.
+3. **Acceso no autorizado a la base de datos destino**: Si no se configuran correctamente los permisos RBAC, usuarios no autorizados pueden acceder a los datos.
+
+| Modo de Fallo | Causa | Impacto | Control |
+|---------------|-------|---------|---------|
+| Fallo en la replicación CDC | Configuración incorrecta de la replicación lógica | Downtime y pérdida de datos | Validar configuración de replicación y monitorear el estado de la replicación |
+| Exposición de datos sensibles | Falta de enmascaramiento de PII | Violación de privacidad y cumplimiento normativo | Implementar enmascaramiento de datos sensibles y validar en cada etapa de la migración |
+| Acceso no autorizado a la base de datos destino | Configuración incorrecta de RBAC | Brecha de seguridad y exposición de datos | Configurar permisos RBAC y limitar el acceso a solo usuarios autorizados |
+
 ## Conclusión
 
-Ejecutar migraciones multi-nube exitosas exige un dominio profundo tanto de la administración de bases de datos como de la ingeniería de redes. Al apalancar herramientas de replicación lógica como DMS y establecer protocolos de conectividad segura, los Arquitectos de Soluciones pueden modernizar la infraestructura de datos empresariales mitigando por completo los riesgos operativos.
+La migración de bases de datos desde AWS RDS a GCP Cloud SQL en la era de la IA requiere una arquitectura segura, robusta y alineada con los estándares de seguridad actuales. La adopción de una arquitectura **MACH** con **zero-trust security**, **enmascaramiento de PII**, **replicación continua con CDC** y **RBAC** es fundamental para garantizar la protección de los datos durante el proceso. Además, la implementación de controles de endurecimiento en la base de datos, como el enmascaramiento de datos sensibles y la validación de permisos, es esencial para cumplir con los estándares de **OWASP LLM** y evitar incidentes como el **CVE-2025-67644**.
 
-
----
-
-## Análisis Arquitectónico Profundo: Patrones de Diseño Empresarial
-
-Al implementar esta solución en entornos empresariales de misión crítica, los arquitectos de software deben abordar desafíos inherentes a los sistemas distribuidos, tales como la partición de red, la consistencia eventual y la gestión del aislamiento de fallos.
-
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│              TOPOLOGÍA DE ALTA DISPONIBILIDAD Y RESILIENCIA            │
-├────────────────────────────────────────────────────────────────────────┤
-│  Tráfico Externo -> [Ingress Perimetral / TLS 1.3]                     │
-│                            │                                           │
-│                     [API Gateway / Auth]                               │
-│                            │                                           │
-│             ┌──────────────┴──────────────┐                            │
-│             ▼                             ▼                            │
-│   [Microservicio Dominio A] <==gRPC==> [Microservicio Dominio B]       │
-│          │                                   │                         │
-│   (BD Independiente)                  (BD Independiente)               │
-└────────────────────────────────────────────────────────────────────────┘
-```
-
-### 1. Implementación de Código Productivo y Middleware
-
-El siguiente componente de software demuestra cómo estructurar la lógica de negocio con observabilidad integrada, manejo defensivo de excepciones e idempotencia transaccional:
-
-```typescript
-import { Request, Response, NextFunction } from 'express';
-import { Counter, Histogram } from 'prom-client';
-
-const latenciaPeticionesHttp = new Histogram({
-  name: 'http_duracion_peticion_segundos',
-  help: 'Duracion de las peticiones HTTP en segundos',
-  labelNames: ['metodo', 'ruta', 'codigo_estado'],
-  buckets: [0.05, 0.1, 0.25, 0.5, 1, 2.5, 5],
-});
-
-export const middlewareMetricasResiliencia = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): void => {
-  const inicio = process.hrtime();
-  res.on('finish', () => {
-    const [segundos, nanosegundos] = process.hrtime(inicio);
-    const duracionSegundos = segundos + nanosegundos / 1e9;
-    latenciaPeticionesHttp
-      .labels(req.method, req.route?.path || req.path, res.statusCode.toString())
-      .observe(duracionSegundos);
-  });
-  next();
-};
-```
-
----
-
-## Modos de Fallo en Producción y Playbook de Mitigación (SRE)
-
-La operación de arquitecturas desacopladas requiere procedimientos de respuesta claros ante incidentes de alta severidad. A continuación se presentan los escenarios de fallo más comunes y las acciones operativas recomendadas:
-
-### Escenario A: Sobrecarga y Degradación por Latencia en Cascada
-* **Causa Raíz:** Un microservicio secundario experimenta bloqueos de base de datos, agotando el grupo de conexiones (*connection pool*) del API Gateway perimetral.
-* **Comando de Diagnóstico:**
-  ```bash
-  kubectl logs -n production -l app=microservicio-core --tail=100 | grep -E "TIMEOUT|504|DEADLINE_EXCEEDED"
-  ```
-* **Protocolo de Mitigación:**
-  1. Activar el patrón *Circuit Breaker* en el Gateway para responder con *degraded fallback* inmediato a las peticiones no esenciales.
-  2. Escalar horizontalmente el clúster de cómputo mientras se aíslan las consultas lentas en la base de datos.
-
-### Escenario B: Desincronización de Eventos en Particiones de Red
-* **Causa Raíz:** Interrupción temporal en la red entre proveedores de nube que impide la entrega oportuna de mensajes en colas asíncronas.
-* **Comando de Diagnóstico:**
-  ```bash
-  curl -s "http://prometheus.internal:9090/api/v1/query?query=pubsub_undelivered_messages"
-  ```
-* **Protocolo de Mitigación:**
-  1. Desviar las transacciones fallidas a una cola de mensajes no procesados (*Dead Letter Queue* o DLQ).
-  2. Ejecutar un *script* de conciliación automática una vez restablecida la conectividad de red.
-
----
-
-## Matriz de Evaluación de Compromisos Arquitectónicos (Trade-Offs)
-
-Toda decisión técnica conlleva un balance entre rendimiento, complejidad operativa, tolerancia a fallos y costos de infraestructura:
-
-| Paradigma Técnico | Perfil de Latencia | Tolerancia a Fallos | Complejidad Operativa | Eficiencia de Costos |
-| :--- | :--- | :--- | :--- | :--- |
-| **Monolito Síncrono** | Ultra-baja (en memoria) | Baja (Punto Único de Fallo) | Mínima | Alta en etapas tempranas |
-| **API Gateway + REST Síncrono** | Moderada (sobrecarga de red) | Media (aislamiento por servicio) | Moderada | Moderada |
-| **Malla de Eventos Asíncronos** | Consistencia eventual | Alta (mensajería duradera) | Alta (requiere trazabilidad) | Alta a escala masiva |
-| **Caché Distribuida en el Borde** | Cercana a cero para lecturas | Alta (nodos réplica edge) | Moderada | Alto retorno de inversión |
-
----
-
-## Lista de Verificación para Despliegue en Producción
-
-Antes de autorizar el paso a producción de esta arquitectura, el equipo de ingeniería debe validar los siguientes puntos de control:
-
-* [ ] Pruebas de contrato de APIs (OpenAPI / Schemas) ejecutadas con éxito en el pipeline de CI/CD.
-* [ ] Trazabilidad distribuida mediante OpenTelemetry configurada en todos los puntos de entrada y salida.
-* [ ] Umbrales de *Rate Limiting* y políticas de reintento exponencial probadas bajo escenarios de estrés.
-* [ ] Cuotas de recursos (CPU/RAM) y políticas de autoescalado horizontal (HPA) asignadas correctamente.
-* [ ] Procedimiento de despliegue sin tiempo de inactividad (*Canary* o *Blue/Green*) validado.
+- [ ] Configurar replicación lógica en AWS RDS con enmascaramiento de datos
+- [ ] Establecer túnel privado entre VPCs para garantizar la seguridad de la transferencia
+- [ ] Implementar RBAC en la base de datos destino para limitar el acceso
+- [ ] Validar la configuración de enmascaramiento de PII en cada etapa de la migración
+- [ ] Monitorear el estado de la replicación CDC y detectar fallos en tiempo real

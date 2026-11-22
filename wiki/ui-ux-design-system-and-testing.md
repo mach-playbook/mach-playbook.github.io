@@ -240,3 +240,19 @@ All three suites are executed during automated verification:
 1. **Local Test Script**: `tools/test.sh` executes all suites in sequence.
 2. **Docker Container**: `docker build --target test -t mach-playbook:test .` gates production image generation on 100% test passage.
 3. **GitHub Actions**: `.github/workflows/pages-deploy.yml` enforces test passage before deploying artifacts to GitHub Pages.
+
+---
+
+## 7. Interactive Engineering Hubs (`/tools/` v2 & `/playbooks/`) — Added 2026-11-22
+
+1. **6 Browser-Side Interactive Tools (`_tabs/tools.md`, WCAG AAA Dark/Light Theme)**:
+   - Retained Tools #1 (`#mach-calculator-app`), #2 (`#tco-simulator-app`), and #3 (`#openapi-rate-limit-app`).
+   - Added **Tool #4 (`#sla-error-budget-app`)**: Multi-SaaS Composite SLA, monthly/annual Error Budget calculator, and OWASP `LLM10` AI retry amplification advisor + OpenSLO YAML export.
+   - Added **Tool #5 (`#mcp-openapi-linter-app`)**: Static browser-side OpenAPI 3.1 & MCP Security Linter checking OWASP LLM 2025 (`LLM01`/`LLM02`/`LLM03`/`LLM05`/`LLM06`/`LLM10`) with presets modeled after `MCPoison` and `ForcedLeak`, plus an instant **TypeScript Pact** contract test generator.
+   - Added **Tool #6 (`#outbox-cdc-sizer-app`)**: Transactional Outbox + Debezium/Kafka CDC throughput, retention, partition count, and shard TPS sizer + JSON connector export.
+2. **Interactive Learning Playbooks (`_tabs/playbooks.md` + `_includes/post-learning-path.html` + `_includes/inline-tool-cta.html`)**:
+   - Added `/playbooks/` (`order: 6`, localized via `tabs.playbooks` in `es.yml`, `es-ES.yml`, `en.yml`, and `lang-filter.js`) featuring **4 structured tracks** (25 verified guides, flagship track on **AI-Era MACH Security**) with browser `localStorage` (`mach_playbook_progress`) persistence.
+   - Added contextual post-level tool recommendations (`_includes/inline-tool-cta.html`) and next-guide track navigation (`_includes/post-learning-path.html`) inside `_layouts/post.html`.
+3. **Expanded Integrity Verification (`scripts/test-site-integrity.py` & `Dockerfile`)**:
+   - `Dockerfile` Stage 2 now also gates on full-body `scripts/check-duplicates.py`.
+   - `scripts/test-site-integrity.py` now validates `"playbooks"` tab, `_site/sitemap-posts.xml` (`157` URLs), valid JSON-LD parsing on posts/`tools`/`playbooks`, Home `1 <h1> + ≥10 <h2>`, and zero Giscus script leakage (**47/47 checks PASS**, `test-ui-components.py` **11/11 PASS**, `test-bdd-specs.py` **19/19 PASS**, `HTML-Proofer` **191 files / 1,891 internal links / 0 errors**).

@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Ingesta Masiva sin OOMKilled: Arquitectura de Métricas de Alta Cardinalidad con Prometheus y M3DB"
+description: "La ingesta masiva de etiquetas no saneadas en Prometheus provocó OOMKilled y colapso en sistemas distribuidos, revelando riesgos en métricas de alta."
 seo_title: "Ingesta Masiva sin OOMKilled"
 date: 2026-10-18 09:00:00 -0600
 lang: es

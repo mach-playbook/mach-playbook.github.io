@@ -2,7 +2,8 @@
 lang: en
 layout: post
 title: "Bulkhead Pattern: Isolating Failures So One Service Can't Sink the Fleet"
-seo_title: "Bulkhead Pattern: Isolating Failures So One Service Can't Sink the"
+description: "The Bulkhead Pattern isolates resources in microservices to prevent cascading failures, ensuring one service's issue doesn't crash the entire system."
+seo_title: "Bulkhead Pattern: Isolating Failures to Prevent Outages"
 author: leninmeza
 date: 2026-04-04 00:00:00 -0600
 categories: [Microservicios]
@@ -51,11 +52,6 @@ Maintain separate HTTP connection pools and database connection pools for differ
 
 ### 3. Container Resource Bulkheads (Kubernetes)
 Define explicit CPU and memory resource requests/limits in Kubernetes pod deployment manifests to prevent a memory-leaking container from starving neighboring pods on the same node.
-
-## Conclusion
-
-The Bulkhead pattern is a cornerstone of resilient cloud-native engineering. By partitioning thread pools, connection pools, and compute resources, systems contain localized outages and maintain continuous availability.
-
 
 ---
 
@@ -183,3 +179,9 @@ export class BulkheadSemaphore {
 * [ ] Kubernetes CPU/memory requests and limits defined explicitly on all pod specs.
 * [ ] Health check (`/healthz`) endpoints completely decoupled from external database queries.
 * [ ] Rapid HTTP 429 shedding validated under load testing before thread starvation occurs.
+
+---
+
+## Conclusion
+
+The Bulkhead pattern is a cornerstone of resilient cloud-native engineering. By partitioning thread pools, connection pools, and compute resources, systems contain localized outages and maintain continuous availability.

@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Más allá de los Microservicios: Diagnóstico y Remediación del Monolito Distribuido en Ecosistemas MACH"
+description: "Descubre cómo diagnosticar y remediar el monolito distribuido en ecosistemas MACH, evitando riesgos operativos y financieros en tu transformación digital."
 seo_title: "Más allá de los Microservicios"
 date: 2026-09-16 09:00:00 -0600
 lang: es

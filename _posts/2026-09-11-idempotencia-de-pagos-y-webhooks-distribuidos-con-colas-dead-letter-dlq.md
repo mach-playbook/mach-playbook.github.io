@@ -2,6 +2,7 @@
 mermaid: true
 layout: post
 title: "Idempotencia de Pagos y Webhooks Distribuidos: Estrategias de Resiliencia con DLQ en Arquitecturas Composable"
+description: "Descubre estrategias de idempotencia y DLQ para garantizar resiliencia en pagos y webhooks en arquitecturas composable."
 seo_title: "Idempotencia de Pagos y Webhooks Distribuidos"
 date: 2026-09-11 09:00:00 -0600
 lang: es

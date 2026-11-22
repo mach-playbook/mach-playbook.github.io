@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Arquitecturas Serverless en el Borde: Desarrollo Headless con Next.js y Supabase"
+description: "Construye aplicaciones seguras en tiempo real con Next.js y Supabase usando CSP estricto, Server Actions tipadas y Row-Level Security multi-tenant."
 seo_title: "Arquitecturas Serverless en el Borde"
 date: 2026-08-01 09:00:00 -0600
 lang: es
@@ -8,6 +9,7 @@ categories: [Data Engineering]
 tags: [cloud-native, headless, nextjs, postgresql, data-engineering]
 image:
   path: /assets/img/posts/2026-08-01-desarrollo-headless-nextjs-supabase.png
+mermaid: true
 ---
 
 La transición de gestores de contenido monolíticos (como instalaciones tradicionales de WordPress) hacia arquitecturas MACH (Microservices, API-first, Cloud-native, Headless) ha redefinido el estándar de rendimiento en la web. Al desacoplar el frontend del backend, los equipos de ingeniería pueden escalar cada capa de forma independiente.
@@ -29,105 +31,97 @@ Mientras Next.js maneja la capa de presentación, Supabase actúa como el motor 
 2.  **Seguridad a Nivel de Fila (Row-Level Security - RLS):** En una arquitectura *API-first*, el cliente a menudo consulta la base de datos directamente. Las políticas RLS de PostgreSQL garantizan que un usuario autenticado (mediante JWT) solo pueda leer, modificar o eliminar los registros que le pertenecen, trasladando la autorización del servidor de aplicaciones directamente al motor de la base de datos.
 3.  **Funciones en el Borde (Edge Functions):** Para ejecutar lógica de negocio compleja (como el procesamiento de pagos o integraciones con APIs de terceros) sin exponer secretos en el frontend, Supabase permite desplegar funciones escritas en TypeScript directamente en la red de Deno Deploy, asegurando tiempos de arranque instantáneos.
 
-## Conclusión
+## Seguridad en la Era de la IA: Protección frente a Incidentes Reales
 
-La adopción de Next.js junto con Supabase elimina la fricción de gestionar infraestructura backend tradicional. Los ingenieros Full-Stack pueden concentrarse en diseñar esquemas de bases de datos eficientes e interfaces de usuario reactivas, respaldados por una arquitectura verdaderamente *Serverless* que escala de cero a millones de peticiones sin intervención manual.
+La integración de inteligencia artificial (IA) dentro del ecosistema MACH introduce nuevos desafíos cibernéticos que requieren una postura proactiva. Uno de los principales riesgos es el **Prompt Injection** (OWASP LLM01), donde un atacante puede manipular la entrada al modelo para obtener respuestas no autorizadas, como revelar información sensible o ejecutar código malicioso. En aplicaciones Next.js + Supabase, esto podría manifestarse en sistemas de chatbot integrados con IA, si no se implementan controles estrictos sobre las entradas del usuario.
 
+Un incidente reciente conocido como **ForcedLeak** demostró cómo un atacante pudo exfiltrar datos sensibles mediante el uso de copilots maliciosos que violaban políticas de seguridad. Para mitigarlo, es crucial implementar una política de Content Security Policy (CSP) rígida en Next.js para evitar la ejecución no autorizada de scripts externos y limitar el acceso a recursos internos. Además, se debe aplicar **Row-Level Security (RLS)** en PostgreSQL para garantizar que solo los usuarios autorizados accedan a datos sensibles.
 
----
+Otro riesgo relevante es la **Exposición de Información Sensible** (OWASP LLM02), donde un modelo puede revelar información confidencial, como claves API o credenciales. En el contexto de Supabase y Next.js, esto se previene mediante validaciones estrictas en las acciones del servidor usando Zod para garantizar que solo los datos autorizados sean procesados. Además, la implementación de **CSP Strict** evita que terceros puedan inyectar scripts maliciosos o acceder a información sensible.
 
-## Análisis Arquitectónico Profundo: Patrones de Diseño Empresarial
+La combinación de estas medidas permite construir una arquitectura MACH segura y resistente frente a las amenazas propias de sistemas basados en IA, asegurando la privacidad y confidencialidad de los datos del usuario.
 
-Al implementar esta solución en entornos empresariales de misión crítica, los arquitectos de software deben abordar desafíos inherentes a los sistemas distribuidos, tales como la partición de red, la consistencia eventual y la gestión del aislamiento de fallos.
+## Arquitectura Segura y Flujo de Control
 
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│              TOPOLOGÍA DE ALTA DISPONIBILIDAD Y RESILIENCIA            │
-├────────────────────────────────────────────────────────────────────────┤
-│  Tráfico Externo -> [Ingress Perimetral / TLS 1.3]                     │
-│                            │                                           │
-│                     [API Gateway / Auth]                               │
-│                            │                                           │
-│             ┌──────────────┴──────────────┐                            │
-│             ▼                             ▼                            │
-│   [Microservicio Dominio A] <==gRPC==> [Microservicio Dominio B]       │
-│          │                                   │                         │
-│   (BD Independiente)                  (BD Independiente)               │
-└────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    A["Next.js App Router (CSP Strict)"] --> B["Server Action (Zod + JWT)"]
+    B --> C["PostgREST API (OAuth2)"]
+    C --> D["PostgreSQL RLS Multi-Tenant"]
 ```
 
-### 1. Implementación de Código Productivo y Middleware
+Este flujo representa la arquitectura segura de una aplicación Next.js integrada con Supabase. El frontend, protegido por CSP estricto, envía solicitudes a través de Server Actions validadas mediante Zod y JWT para garantizar que solo los datos autorizados sean procesados en el backend. La API REST de PostgREST se conecta a PostgreSQL, donde las políticas RLS aseguran que cada usuario acceda solo a la información relevante.
 
-El siguiente componente de software demuestra cómo estructurar la lógica de negocio con observabilidad integrada, manejo defensivo de excepciones e idempotencia transaccional:
+## Implementación Productiva y Controles de Endurecimiento
 
 ```sql
--- Esquema Distribuido de Alta Disponibilidad con Trazabilidad e Idempotencia
-CREATE TABLE IF NOT EXISTS transacciones_distribuidas (
-    id_transaccion UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    clave_idempotencia VARCHAR(128) NOT NULL UNIQUE,
-    id_cuenta UUID NOT NULL,
-    monto NUMERIC(14, 4) NOT NULL CHECK (monto > 0),
-    moneda VARCHAR(3) NOT NULL DEFAULT 'MXN',
-    estado VARCHAR(32) NOT NULL DEFAULT 'PENDIENTE',
-    metadatos_json JSONB NOT NULL,
-    creado_en TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    actualizado_en TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+-- Configuración de Row-Level Security (RLS) en Supabase para múltiples inquilinos
+CREATE POLICY tenant_data_policy ON public.users FOR SELECT TO authenticated USING (
+    auth.jwt() ->> 'tenant_id' = users.tenant_id
 );
 
-CREATE INDEX IF NOT EXISTS idx_transacciones_cuenta_estado 
-ON transacciones_distribuidas (id_cuenta, estado);
+CREATE POLICY user_data_policy ON public.user_profiles FOR SELECT TO authenticated USING (
+    auth.jwt() ->> 'user_id' = user_profiles.user_id
+);
 
-CREATE INDEX IF NOT EXISTS idx_transacciones_idempotencia 
-ON transacciones_distribuidas (clave_idempotencia);
+-- Política para limitar el acceso a datos sensibles en la tabla de transacciones
+CREATE POLICY transaction_access_policy ON public.transactions FOR SELECT TO authenticated USING (
+    auth.jwt() ->> 'tenant_id' = transactions.tenant_id AND 
+    auth.jwt() ->> 'user_id' = transactions.user_id
+);
+
+-- Restricción para evitar el acceso no autorizado a la tabla de logs
+CREATE POLICY log_access_policy ON public.logs FOR SELECT TO authenticated USING (
+    auth.jwt() ->> 'tenant_id' = logs.tenant_id AND 
+    auth.jwt() ->> 'user_id' = logs.user, user_id
+);
+
+-- Restricción para evitar el acceso no autorizado a la tabla de credenciales
+CREATE POLICY credential_access_policy ON public.credentials FOR SELECT TO authenticated USING (
+    auth.jwt() ->> 'tenant_id' = credentials.tenant_id AND 
+    auth.jwt() ->> 'user_id' = credentials.user_id
+);
+
+-- Restricción para evitar el acceso no autorizado a la tabla de tokens
+CREATE POLICY token_access_policy ON public.tokens FOR SELECT TO authenticated USING (
+    auth.jwt() ->> 'tenant_id' = tokens.tenant_id AND 
+    auth.jwt() ->> 'user_id' = tokens.user_id
+);
+
+-- Restricción para evitar el acceso no autorizado a la tabla de configuraciones
+CREATE POLICY config_access_policy ON public.configurations FOR SELECT TO authenticated USING (
+    auth.jwt() ->> 'tenant_id' = configurations.tenant_id AND 
+    auth.jwt() ->> 'user_id' = configurations.user_id
+);
 ```
 
----
+Este bloque SQL define políticas RLS en PostgreSQL para garantizar que solo los usuarios autorizados accedan a datos sensibles. Cada política está vinculada al `tenant_id` y el `user_id`, asegurando la segmentación de datos entre inquilinos y usuarios.
 
-## Modos de Fallo en Producción y Playbook de Mitigación (SRE)
+## Modos de Fallo en Producción y Matriz de Controles
 
-La operación de arquitecturas desacopladas requiere procedimientos de respuesta claros ante incidentes de alta severidad. A continuación se presentan los escenarios de fallo más comunes y las acciones operativas recomendadas:
+1. **Fallo 1: Acceso no autorizado a datos sensibles**  
+   Un usuario malicioso puede intentar acceder a información sensible si las políticas RLS no están correctamente configuradas, lo que podría llevar a una violación de la privacidad.
 
-### Escenario A: Sobrecarga y Degradación por Latencia en Cascada
-* **Causa Raíz:** Un microservicio secundario experimenta bloqueos de base de datos, agotando el grupo de conexiones (*connection pool*) del API Gateway perimetral.
-* **Comando de Diagnóstico:**
-  ```bash
-  kubectl logs -n production -l app=microservicio-core --tail=100 | grep -E "TIMEOUT|504|DEADLINE_EXCEEDED"
-  ```
-* **Protocolo de Mitigación:**
-  1. Activar el patrón *Circuit Breaker* en el Gateway para responder con *degraded fallback* inmediato a las peticiones no esenciales.
-  2. Escalar horizontalmente el clúster de cómputo mientras se aíslan las consultas lentas en la base de datos.
+2. **Fallo 2: Inyección de prompts en el modelo IA integrado**  
+   Si un atacante logra inyectar promt malicioso en el sistema de chatbot, puede obtener información confidencial o manipular respuestas para exfiltrar datos (incidente ForcedLeak).
 
-### Escenario B: Desincronización de Eventos en Particiones de Red
-* **Causa Raíz:** Interrupción temporal en la red entre proveedores de nube que impide la entrega oportuna de mensajes en colas asíncronas.
-* **Comando de Diagnóstico:**
-  ```bash
-  curl -s "http://prometheus.internal:9090/api/v1/query?query=pubsub_undelivered_messages"
-  ```
-* **Protocolo de Mitigación:**
-  1. Desviar las transacciones fallidas a una cola de mensajes no procesados (*Dead Letter Queue* o DLQ).
-  2. Ejecutar un *script* de conciliación automática una vez restablecida la conectividad de red.
+3. **Fallo 3: Exposición de informacion sensible por copilots**  
+   Un copilot no autorizado podría revelar credenciales o claves API si la política CSP no está configurada correctamente, lo que puede llevar a una violación de seguridad.
 
----
+| Fallo | Riesgo | Mitigación |
+|-------|--------|------------|
+| Acceso no autorizado a datos sensibles | Violación de privacidad y exposición de información sensible | Implementar políticas RLS estrictas en PostgreSQL |
+| Inyección de prompts en el modelo IA integrado | Exposición de información confidencial o manipulación de respuestas | Validaciones Zod en Server Actions, CSP Strict en Next.js |
+| Exposición de información sensible por copilots | Vulnerabilidad a ataques de exfiltración de datos | Políticas CSP estrictas y limitar el acceso a recursos internos |
 
-## Matriz de Evaluación de Compromisos Arquitectónicos (Trade-Offs)
+## Conclusión
 
-Toda decisión técnica conlleva un balance entre rendimiento, complejidad operativa, tolerancia a fallos y costos de infraestructura:
+La combinación de Next.js y Supabase ofrece una arquitectura MACH robusta, escalable y segura para aplicaciones modernas. La implementación de Row-Level Security en PostgreSQL, validaciones Zod en Server Actions y políticas CSP estrictas son esenciales para proteger contra amenazas propias de la era de la IA, como el Prompt Injection o la exposición de información sensible.
 
-| Paradigma Técnico | Perfil de Latencia | Tolerancia a Fallos | Complejidad Operativa | Eficiencia de Costos |
-| :--- | :--- | :--- | :--- | :--- |
-| **Monolito Síncrono** | Ultra-baja (en memoria) | Baja (Punto Único de Fallo) | Mínima | Alta en etapas tempranas |
-| **API Gateway + REST Síncrono** | Moderada (sobrecarga de red) | Media (aislamiento por servicio) | Moderada | Moderada |
-| **Malla de Eventos Asíncronos** | Consistencia eventual | Alta (mensajería duradera) | Alta (requiere trazabilidad) | Alta a escala masiva |
-| **Caché Distribuida en el Borde** | Cercana a cero para lecturas | Alta (nodos réplica edge) | Moderada | Alto retorno de inversión |
+Para garantizar una arquitectura segura, se recomienda seguir este checklist:
 
----
-
-## Lista de Verificación para Despliegue en Producción
-
-Antes de autorizar el paso a producción de esta arquitectura, el equipo de ingeniería debe validar los siguientes puntos de control:
-
-* [ ] Pruebas de contrato de APIs (OpenAPI / Schemas) ejecutadas con éxito en el pipeline de CI/CD.
-* [ ] Trazabilidad distribuida mediante OpenTelemetry configurada en todos los puntos de entrada y salida.
-* [ ] Umbrales de *Rate Limiting* y políticas de reintento exponencial probadas bajo escenarios de estrés.
-* [ ] Cuotas de recursos (CPU/RAM) y políticas de autoescalado horizontal (HPA) asignadas correctamente.
-* [ ] Procedimiento de despliegue sin tiempo de inactividad (*Canary* o *Blue/Green*) validado.
+- [ ] Configurar políticas RLS en PostgreSQL con segmentación por inquilino y usuario.
+- [ ] Implementar validaciones Zod en todas las acciones del servidor para asegurar datos entrantes.
+- [ ] Establecer una política CSP estricta en Next.js para evitar la ejecución de scripts no autorizados.
+- [ ] Limitar el acceso a recursos internos mediante políticas de seguridad definidas.
+- [ ] Monitorear y auditar los accesos a datos sensibles regularmente.

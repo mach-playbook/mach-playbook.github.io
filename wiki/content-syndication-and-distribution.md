@@ -265,5 +265,13 @@ python3 scripts/publish_daily_jekyll_post.py --submit-url "https://mach-playbook
 curl -sI "https://dev.to/merolhack/blindaje-de-identidad-criptografica-gobernanza-zero-trust-y-mtls-en-clusteres-kubernetes-k53" | grep -i "canonical"
 ```
 
+---
+
+## 10. 2026-11-22 Referral Conversion Upgrade (`scripts/publish_to_devto.py`)
+
+Because GA4 telemetry on 2026-11-22 showed 0 referral sessions from `dev.to` despite 117+ synced articles, `scripts/publish_to_devto.py` was upgraded with:
+- **Language-Aware UTM Conversion Funnels (`build_syndication_cta()`)**: Prepends a canonical discovery note and appends structured calls-to-action linking directly to the canonical post (`?utm_source=devto&utm_medium=referral&utm_campaign=syndication`), `/tools/` (`tools_cta`), and `/playbooks/` (`playbooks_cta`).
+- **Safe Offline Verification Flag (`--dry-run`)**: Validates canonical URL resolution, tag sanitization, and UTM CTA generation locally without requiring `DEVTO_API_KEY` or making network calls.
+
 
 

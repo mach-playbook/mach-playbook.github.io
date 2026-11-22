@@ -5,6 +5,28 @@
 
 ---
 
+## [2026-11-22] feat+fix+test | AI-Era Security Remediation, Phases 1–4, 6 Interactive Tools, Learning Playbooks & Full Local Docker Verification
+
+- **Impacted Files**: `wiki/ai-security-incidents-2025-2026.md`, `wiki/sources/audit-2026-11-22/ai-security-research-2026.md`, `_posts/*.md` (150 remediated/described), `_config.yml`, `_includes/head.html`, `_includes/analytics/google.html`, `_includes/structured-data.html`, `_includes/inline-tool-cta.html`, `_includes/post-learning-path.html`, `_layouts/home.html`, `_layouts/post.html`, `assets/js/lang-filter.js`, `_tabs/tools.md`, `_tabs/playbooks.md`, `_tabs/contact.md`, `_tabs/terms.md`, `_tabs/privacy.md`, `_tabs/about.md`, `_tabs/glossary.md`, `_data/locales/*.yml`, `sitemap-posts.xml`, `llms.txt`, `llms-full.txt`, `scripts/check-duplicates.py`, `scripts/test-adsense-compliance.py`, `scripts/test-site-integrity.py`, `scripts/fetch-telemetry-and-logs.py`, `scripts/generate-llms-txt.py`, `scripts/publish_to_devto.py`, `Dockerfile`, `wiki/*.md`
+- **Summary**:
+  - Researched 2025–2026 AI security incidents (`EchoLeak CVE-2025-32711`, `ForcedLeak CVSS 9.4`, `MCPoison`/`CurXecute CVE-2025-54135`/`54136`, `CursorJack`, Copilot `CVE-2025-53773`, Slopsquatting/LiteLLM, DeepSeek ClickHouse exposure, LangChain/Ollama CVEs, Voice Deepfake vishing, SPIFFE/SPIRE NHIs, OWASP LLM 2025) and ingested modularly into `wiki/ai-security-incidents-2025-2026.md`.
+  - Executed Phases 1–4 using local Ollama `qwen3:8b-8k`: rewrote 28 Spanish boilerplate posts, 2 fallback-engine posts (`gRPC`, `SPIFFE/SPIRE`), `2026-08-18-...-edicion-20260818.md`, and enriched the unindexed English OpenAPI post with AI-Era Security controls; restored diacritics + added AI security/code/Mermaid to 12 unaccented posts; moved `## Conclusion` to EOF across 29 English April posts; promoted H3->H2 in 2 posts; applied 22 `seo_title` fixes; generated `description:` across 147 posts (150/150 complete).
+  - Disabled broken Giscus in `_config.yml`; added GA4 hostname guard and immediate async load; enforced single `<h1>` + `<h2>` cards on Home; compacted post top bar; added `sitemap-posts.xml`, JSON-LD (`structured-data.html`), 3 new tools on `/tools/` (total 6), interactive `/playbooks/` track hub, contextual post CTA/next-step includes, and DEV.to UTM CTAs.
+  - Hardened `check-duplicates.py`, `test-adsense-compliance.py` (18/18), `test-site-integrity.py` (47/47), `fetch-telemetry-and-logs.py` v2, and `Dockerfile`; verified full Docker Stage 2 (`mach-playbook:test` + `HTML-Proofer` 191 files / 1,891 links / 0 errors) and `docker compose` Nginx replica at `http://localhost:8080`.
+
+---
+
+## [2026-11-22] audit+ingest | Postmortem 5 (AdSense Low Value Content), Multi-Platform Telemetry Export & Remediation/Feature Roadmap
+
+- **Impacted Files**: `wiki/adsense-policy-and-compliance.md`, `wiki/tools-and-operations.md`, `wiki/index.md`, `wiki/log.md`, `wiki/sources/audit-2026-11-22/*`
+- **Summary**:
+  - Verified repo parity (`main == origin/main == production` at `55e1a25`) and archived GitHub Pages/Actions logs (`44330750801`, `44910766443`), live Fastly probes, and exports from AdSense, GSC, GA4, and Bing Webmaster Tools into `wiki/sources/audit-2026-11-22/`.
+  - Confirmed AdSense Attempt #4 (Nov 10) successfully eliminated **"Replicated content"**, leaving **"Low value content"** only with a review cooldown until **Nov 28, 2026**.
+  - Uncovered deeper content/test blind spots via 6-gram & structural forensics: 28 Spanish posts (Jul 22–Aug 11) share an 800-word Express boilerplate suffix after `## Conclusión`, 57 posts have content after `## Conclusion`, 13 Spanish posts lack diacritics/code/Mermaid, 2 fallback-engine posts + 1 `-edicion-20260818` post survive, 22 `seo_title`s are truncated mid-phrase, 147 posts lack `description:`, and Giscus renders empty `repo_id` / `category_id` on all 150 posts.
+  - Drafted clean replacement `seo_title` candidates using `ollama-local`, updated `codebase-memory` ADR and index, and produced a 4-phase remediation and feature roadmap.
+
+---
+
 ## [2026-11-18] fix+feat | Multi-Platform Telemetry Audit, Sitemap Noindex Cleanup, Taxonomy Normalization, Node 24 CI, GA4 Key Events, IndexNow, GEO llms.txt & OpenAPI Tool #3
 
 - **Impacted Files**: `_config.yml`, `_plugins/posts-lastmod-hook.rb`, `_includes/head.html`, `_includes/analytics/google.html`, `_tabs/archives.md`, `_tabs/categories.md`, `_tabs/tags.md`, `_tabs/resources.md`, `_tabs/glossary.md`, `_tabs/contact.md`, `_tabs/privacy.md`, `_tabs/tools.md`, `_posts/*.md`, `4f8b9e2d1a7c6b3e5f0d8a9c2e4b7d1f.txt`, `llms.txt`, `llms-full.txt`, `scripts/normalize-taxonomy.py`, `scripts/submit-indexnow.py`, `scripts/generate-llms-txt.py`, `scripts/fetch-telemetry-and-logs.py`, `scripts/publish_daily_jekyll_post.py`, `scripts/test-adsense-compliance.py`, `scripts/test-site-integrity.py`, `.github/workflows/*.yml`, `wiki/tools-and-operations.md`, `AGENTS.md`
