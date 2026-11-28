@@ -70,9 +70,10 @@ Drives Headless Chrome via WebSocket connection to Chrome DevTools Protocol (CDP
 
 ### I. GitGuardian Security Posture & Health Probe
 ```bash
-python3 scripts/manage_gitguardian.py --report
+python3 scripts/test-gitguardian-probe.py
+python3 scripts/manage_gitguardian.py --report --strict
 ```
-Queries the GitGuardian v1 REST API using `GITGUARDIAN_API_KEY` (configured in `.env` and GitHub Actions Secrets) to inspect and report on exposed secrets. Integrated into `.github/workflows/health-check.yml` ("Periodic Health & Uptime Audit") to monitor security posture and verify 0 active secret incidents.
+Queries the GitGuardian v1 REST API (`timeout=10s`) using `GITGUARDIAN_API_KEY` (configured in `.env` and GitHub Actions Secrets) and isolates incidents by repository (`classify_incidents_by_repo` matching `mach-playbook`, with fail-closed fallback if source metadata is absent and Zero-Secrets redaction on `--get`). Integrated into `.github/workflows/health-check.yml` ("Periodic Health & Uptime Audit") so incidents in sibling workspace repositories (e.g., `merolhack/xeon-nexus-sentinel`) emit an informational notice without falsely breaking `mach-playbook` CI, while any incident affecting `mach-playbook` fails `--strict` immediately.
 
 ### J. Taxonomy Normalizer, GEO Index, IndexNow & Telemetry Auditor
 ```bash

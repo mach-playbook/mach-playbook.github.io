@@ -5,6 +5,19 @@
 
 ---
 
+## [2026-11-28] fix+test | GitGuardian Health-Check Cross-Repo Isolation, Zero-Secrets Redaction & Native Node 24 Actions
+
+- **Impacted Files**: `scripts/manage_gitguardian.py`, `scripts/test-gitguardian-probe.py`, `.github/workflows/health-check.yml`, `.github/workflows/pages-deploy.yml`, `Dockerfile`, `wiki/tools-and-operations.md`, `wiki/index.md`, `wiki/log.md`
+- **Summary**:
+  - **Context & Root Cause (Run `46155894713`)**: Scheduled workflow `Periodic Health & Uptime Audit` failed with exit code 1 because `scripts/manage_gitguardian.py --report --strict` queried `/v1/incidents/secrets?status=TRIGGERED` at the workspace level (`822504`) without filtering by repository. Incident `#41427444` (`Generic High Entropy Secret` in `.env.example` of unrelated sibling repository `merolhack/xeon-nexus-sentinel`, later marked `IGNORED` / `false_positive`) caused `mach-playbook` CI to fail while a hardcoded summary line simultaneously claimed `0 incidentes detectados` in `mach-playbook`. Additionally, `health-check.yml` emitted Node.js 20 deprecation warnings on `actions/checkout@v4` and `actions/setup-python@v5`.
+  - **Technical Decisions & Fixes**:
+    1. Implemented `extract_incident_repos`, `matches_target_repo`, and `classify_incidents_by_repo` in `scripts/manage_gitguardian.py` to resolve `occurrences[].source.full_name` (fetching `/v1/incidents/secrets/{id}` when list occurrences are empty) and isolate `mach-playbook` incidents from external workspace repositories, enforcing a **fail-closed** policy if source metadata is unavailable.
+    2. Fixed the hardcoded repository counter in `--report`, added `--repo` and `--workspace-strict` CLI flags, enforced `DEFAULT_HTTP_TIMEOUT = 10` (Anti-Hang <=10s), and added `redact_incident_secrets` to strip `matches` and `secret_hash` from `--get` output (Zero-Secrets).
+    3. Upgraded `.github/workflows/health-check.yml` and `pages-deploy.yml` to `actions/checkout@v6` and `actions/setup-python@v6` (native `node24` runtime), tightened `curl --max-time 10`, and added `/playbooks/` and `/sitemap-posts.xml` to live endpoint smoke checks.
+    4. Added 8 unit tests in `scripts/test-gitguardian-probe.py` (wired into `health-check.yml`, `pages-deploy.yml`, and `Dockerfile` Stage 2) and removed residual NTFS `*:Zone.Identifier` artifacts.
+
+---
+
 ## [2026-11-22] feat+fix+test | AI-Era Security Remediation, Phases 1–4, 6 Interactive Tools, Learning Playbooks & Full Local Docker Verification
 
 - **Impacted Files**: `wiki/ai-security-incidents-2025-2026.md`, `wiki/sources/audit-2026-11-22/ai-security-research-2026.md`, `_posts/*.md` (150 remediated/described), `_config.yml`, `_includes/head.html`, `_includes/analytics/google.html`, `_includes/structured-data.html`, `_includes/inline-tool-cta.html`, `_includes/post-learning-path.html`, `_layouts/home.html`, `_layouts/post.html`, `assets/js/lang-filter.js`, `_tabs/tools.md`, `_tabs/playbooks.md`, `_tabs/contact.md`, `_tabs/terms.md`, `_tabs/privacy.md`, `_tabs/about.md`, `_tabs/glossary.md`, `_data/locales/*.yml`, `sitemap-posts.xml`, `llms.txt`, `llms-full.txt`, `scripts/check-duplicates.py`, `scripts/test-adsense-compliance.py`, `scripts/test-site-integrity.py`, `scripts/fetch-telemetry-and-logs.py`, `scripts/generate-llms-txt.py`, `scripts/publish_to_devto.py`, `Dockerfile`, `wiki/*.md`

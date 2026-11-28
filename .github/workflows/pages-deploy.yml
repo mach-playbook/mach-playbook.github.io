@@ -55,7 +55,7 @@ jobs:
           JEKYLL_ENV: "production"
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
@@ -65,6 +65,7 @@ jobs:
 
       - name: Run Automated Test Suites (Unit, Integrity, UI & BDD)
         run: |
+          python3 scripts/test-gitguardian-probe.py
           python3 scripts/test-topic-generator.py
           python3 scripts/test-adsense-compliance.py
           python3 scripts/test-site-integrity.py

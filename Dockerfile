@@ -35,6 +35,7 @@ RUN bundle exec jekyll build -d _site
 # ---------------------------------------------------
 FROM builder AS test
 RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-bs4 python3-yaml && \
+    python3 scripts/test-gitguardian-probe.py && \
     python3 scripts/test-topic-generator.py && \
     python3 scripts/check-duplicates.py && \
     python3 scripts/test-adsense-compliance.py && \

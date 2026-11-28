@@ -20,12 +20,15 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+
+      - name: Validate GitGuardian Probe Isolation Unit Tests
+        run: python3 scripts/test-gitguardian-probe.py
 
       - name: Smoke Test Live Endpoints
         env:
@@ -38,12 +41,14 @@ jobs:
             "/archives/"
             "/about/"
             "/tools/"
+            "/playbooks/"
             "/resources/"
             "/glossary/"
             "/privacy/"
             "/terms/"
             "/contact/"
             "/sitemap.xml"
+            "/sitemap-posts.xml"
             "/robots.txt"
             "/ads.txt"
             "/llms.txt"
@@ -53,7 +58,7 @@ jobs:
 
           echo "🔍 Auditando endpoints core en $TARGET_HOST..."
           for ep in "${ENDPOINTS[@]}"; do
-            HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$TARGET_HOST$ep" || echo "000")
+            HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "$TARGET_HOST$ep" || echo "000")
             if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 400 ]; then
               echo "  ✓ $ep -> HTTP $HTTP_CODE (OK)"
             else
