@@ -5,6 +5,7 @@
 
 ---
 
+- [2026-12-02] feat+docs | Added DEV.to `--update-ctas` backfill, Buffer `--campaign tools|playbooks` UTM spotlights, `.github/workflows/referral-drip.yml` (Mon/Wed/Fri), and documented channel ROI verdict (skip Facebook/new X; keep `@merolhack` + LinkedIn + DEV.to + daily.dev) in `wiki/content-syndication-and-distribution.md`.
 - [2026-12-02] feat+audit | Implemented P0/P1/P2 orchestration efficiency (`tools/llm-context.md`, `tools/delegate_file.py`, `tools/log_delegation.py`, `wiki/SCHEMA.md`, compacted `wiki/log.md`) and audited AdSense pre-review signals (GSC: 49 indexed, 7 clicks/833 imp, `/sitemap.xml` `Couldn't fetch`; GA4: 23 organic, 0 dev.to/daily.dev/linkedin referrals -> Verdict: WAIT).
 
 ## [2026-11-28] fix+test | GitGuardian Health-Check Cross-Repo Isolation, Zero-Secrets Redaction & Native Node 24 Actions

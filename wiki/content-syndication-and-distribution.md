@@ -273,5 +273,16 @@ Because GA4 telemetry on 2026-11-22 showed 0 referral sessions from `dev.to` des
 - **Language-Aware UTM Conversion Funnels (`build_syndication_cta()`)**: Prepends a canonical discovery note and appends structured calls-to-action linking directly to the canonical post (`?utm_source=devto&utm_medium=referral&utm_campaign=syndication`), `/tools/` (`tools_cta`), and `/playbooks/` (`playbooks_cta`).
 - **Safe Offline Verification Flag (`--dry-run`)**: Validates canonical URL resolution, tag sanitization, and UTM CTA generation locally without requiring `DEVTO_API_KEY` or making network calls.
 
+---
+
+## 11. 2026-12-02 Referral Drip Strategy (`/tools/` & `/playbooks/`) & Channel ROI Verdict
+
+- **Channel ROI Decision (Validated with `groq:gpt-oss-120b`)**: Creating a new Facebook Page or a secondary X/Twitter account yields marginal ROI (`<1 click/month`) at $0 budget and fragments authority. Distribution stays focused on existing `@merolhack` (X + LinkedIn via Buffer), DEV.to (`117+` canonical articles), and `daily.dev/squads/machplaybook`.
+- **GSC Sitemap Rule Reaffirmed**: Do NOT re-submit `sitemap.xml` / `sitemap-posts.xml` in Google Search Console (Fastly CDN triggers `Couldn't fetch` and resets Googlebot's queue); rely on the static HTML crawl path (`_layouts/home.html` + `/archives/`) plus external referral links.
+- **Automated Drip Implementation**:
+  - `scripts/publish_to_devto.py --update-ctas --limit N`: Backfills UTM CTAs (`PUT /api/articles/{id}`) onto existing DEV.to posts tracked in `.devto_synced.json`.
+  - `scripts/publish_to_buffer.py --campaign tools|playbooks|auto`: Schedules rotating UTM spotlights for the 6 `/tools/` and 4 `/playbooks/` across LinkedIn and X (`<=270` chars).
+  - `.github/workflows/referral-drip.yml`: Runs Mon/Wed/Fri (`0 15 * * 1,3,5`) with anti-spam cadence (5 DEV.to updates + 1 Buffer spotlight per run).
+
 
 
