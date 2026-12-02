@@ -9,7 +9,9 @@
     "id": 4824255,
     "url": "https://dev.to/merolhack/the-enterprise-mach-architecture-handbook-foundations-trade-offs-and-migration-strategy-4765",
     "canonical_url": "https://mach-playbook.github.io/posts/welcome-to-mach/",
-    "synced_at": "2026-10-09T16:02:43Z"
+    "synced_at": "2026-10-09T16:02:43Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-02T19:24:18Z"
   },
   "2026-04-04-centralized-observability-distributed-tracing-logging-and-metrics-for-microservices.md": {
     "id": 4824257,
@@ -105,25 +107,33 @@
     "id": 4824295,
     "url": "https://dev.to/merolhack/api-contracts-first-designing-service-boundaries-before-writing-code-2khf",
     "canonical_url": "https://mach-playbook.github.io/posts/api-contracts-first-designing-service-boundaries-before-writing-code/",
-    "synced_at": "2026-10-09T16:08:21Z"
+    "synced_at": "2026-10-09T16:08:21Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-02T19:24:22Z"
   },
   "2026-04-04-api-first-vs-code-first-why-contract-before-code-wins.md": {
     "id": 4824296,
     "url": "https://dev.to/merolhack/api-first-vs-code-first-why-contract-before-code-wins-in-distributed-systems-57p1",
     "canonical_url": "https://mach-playbook.github.io/posts/api-first-vs-code-first-why-contract-before-code-wins/",
-    "synced_at": "2026-10-09T16:08:25Z"
+    "synced_at": "2026-10-09T16:08:25Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-02T19:24:25Z"
   },
   "2026-04-04-api-security-essentials-oauth-2-0-jwt-and-rate-limiting-for-headless-backends.md": {
     "id": 4824298,
     "url": "https://dev.to/merolhack/api-security-essentials-oauth-20-jwt-and-rate-limiting-for-headless-backends-10in",
     "canonical_url": "https://mach-playbook.github.io/posts/api-security-essentials-oauth-2-0-jwt-and-rate-limiting-for-headless-backends/",
-    "synced_at": "2026-10-09T16:09:02Z"
+    "synced_at": "2026-10-09T16:09:02Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-02T19:24:29Z"
   },
   "2026-04-04-bulkhead-pattern-isolating-failures-so-one-service-cant-sink-the-fleet.md": {
     "id": 4824299,
     "url": "https://dev.to/merolhack/bulkhead-pattern-isolating-failures-so-one-service-cant-sink-the-fleet-1d94",
     "canonical_url": "https://mach-playbook.github.io/posts/bulkhead-pattern-isolating-failures-so-one-service-cant-sink-the-fleet/",
-    "synced_at": "2026-10-09T16:09:06Z"
+    "synced_at": "2026-10-09T16:09:06Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-02T19:24:32Z"
   },
   "2026-04-04-case-study-how-nike-scaled-with-mach-flash-sales-global-storefronts-independent-services.md": {
     "id": 4824303,

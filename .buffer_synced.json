@@ -670,5 +670,21 @@
         "status": "scheduled"
       }
     ]
+  },
+  "campaign:tool-mach-evaluator": {
+    "title": "MACH Architecture Maturity Evaluator (0-100 Pts)",
+    "path": "/tools/",
+    "channels": [
+      {
+        "channel_id": "6ac9378e6a5c39ccb6658af6",
+        "service": "twitter",
+        "post_id": "6b1070741a781e249838a7ab"
+      },
+      {
+        "channel_id": "6ac9375c6a5c39ccb66587b3",
+        "service": "linkedin",
+        "post_id": "6b10707446826c00f25bbfc7"
+      }
+    ]
   }
 }
