@@ -90,6 +90,11 @@ python3 scripts/submit-indexnow.py
 python3 scripts/fetch-telemetry-and-logs.py --sitemap-source live
 ```
 
+### K. Orchestration Efficiency & Deterministic Monitoring (P0/P1/P2)
+- **Disk-Writing Delegation (`tools/delegate_file.py` + `tools/llm-context.md`)**: Invokes external models with automatic fallback (`architecture`, `boilerplate`, `offline`) and validates `.py` (`py_compile`) / `.js` (`node --check` CommonJS), returning only `OK <lines> <bytes>`.
+- **Deterministic Monitoring Rule (P1.2)**: All recurring audits MUST run via CLI scripts (`fetch-telemetry-and-logs.py`, `audit-gsc-indexation.py`, `manage_gitguardian.py`, `test-e2e-browser.py`). Before launching `browser` or `chrome-devtools`, state in 1 line why the deterministic script cannot cover it (e.g. OAuth-authenticated GSC/GA4/AdSense consoles).
+- **Delegation Telemetry (`tools/log_delegation.py`)**: Tracks model, size threshold (`>=150` lines), and coordinator correction rate (`< 20%` target).
+
 ---
 
 ## 3. Local Docker Testing (HTML-Proofer)
