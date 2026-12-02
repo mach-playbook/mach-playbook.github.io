@@ -282,7 +282,10 @@ Because GA4 telemetry on 2026-11-22 showed 0 referral sessions from `dev.to` des
 - **Automated Drip Implementation**:
   - `scripts/publish_to_devto.py --update-ctas --limit N`: Backfills UTM CTAs (`PUT /api/articles/{id}`) onto existing DEV.to posts tracked in `.devto_synced.json`.
   - `scripts/publish_to_buffer.py --campaign tools|playbooks|auto`: Schedules rotating UTM spotlights for the 6 `/tools/` and 4 `/playbooks/` across LinkedIn and X (`<=270` chars).
-  - `.github/workflows/referral-drip.yml`: Runs Mon/Wed/Fri (`0 15 * * 1,3,5`) with anti-spam cadence (5 DEV.to updates + 1 Buffer spotlight per run).
+  - `.github/workflows/referral-drip.yml`: Runs Mon/Wed/Fri (`0 15 * * 1,3,5`) with anti-spam cadence (5 DEV.to updates + 1 Buffer spotlight per run). First manual run `46951371549` completed `success` in `44s`.
+- **Gotchas Operativos Registrados (2026-12-02)**:
+  - **GitHub Actions `secrets.*` en `if:`**: No es válido evaluar `secrets.DEVTO_API_KEY != ''` en `if:` a nivel de step (HTTP 422); inyectar en `env:` y validar dentro de `run:` (`bde63d1`).
+  - **daily.dev Squad `Share a link`**: El campo superior en negrita acepta **únicamente la URL** (reemplazarlo por texto deshabilita `Post`); el comentario inferior tiene límite ~220 caracteres. Publicación `/tools/` en vivo: `https://daily.dev/posts/ARixRCmA4` (próximo enlace nuevo: `/playbooks/`).
 
 
 

@@ -274,3 +274,21 @@ See full raw exports in [`wiki/sources/audit-2026-11-22/`](sources/audit-2026-11
    - Added **Tests 11–15** in `test-adsense-compliance.py` (all 6 interactive tools, Spanish diacritics `≥10`, terminal Conclusion + H2 structure, `description:` completeness + non-dangling `seo_title`, and Giscus config hygiene).
 4. **Domain Decision & Cooldown Discipline**:
    - Confirmed user decision to remain on canonical `https://mach-playbook.github.io` without purchasing a custom domain yet, focus on Phases 1–4 + indexing/organic growth, and hold AdSense re-review until after the **Nov 28, 2026** cooldown window expires.
+
+---
+
+## 9. Auditoría Post-Cooldown (2026-12-02) y Decisión Estratégica WAIT
+
+- **Estado en Consola AdSense (`2026-12-02`)**: Cooldown del 28 de nov expirado; `Verify site ownership` ✅; única violación `Low value content`; botón `Request review` habilitado (no pulsado).
+- **Comparativa Real GSC y GA4 (`2026-11-22` → `2026-12-02`)**:
+
+| Métrica | 22 Nov 2026 | 2 Dic 2026 | Estado |
+| :--- | :--- | :--- | :--- |
+| **GSC — Páginas Indexadas** | `45` (`156` no idx) | **`49`** (`2` no idx) | ⚠️ +4 únicamente |
+| **GSC — `/sitemap.xml`** | `Couldn't fetch` | **`Couldn't fetch`** (`0` desc.) | ❌ Bloqueado por Fastly/GH Pages |
+| **GSC — Rendimiento (28d)** | `6` clics / `503` imp | **`7` clics / `833` imp** (`0.8%` CTR, pos `16.4`) | ⚠️ +65% imp, clics bajos |
+| **GA4 — Orgánicas (28d)** | `21` | **`23`** (`bing: 11`, `google: 8`, `yahoo: 2`, `ddg: 1`, `qwant: 1`) | ⚠️ Plano (`366` sesiones tot.) |
+| **GA4 — Referrals (`dev.to`, `daily.dev`, `linkedin`)** | `0` | **`0`** (`github.com: 3`, `t.co: 2`) | ❌ Sin tracción de sindicación |
+
+- **Veredicto: `WAIT` (~14 días hasta ~16 de diciembre de 2026)**:
+  - **Criterios `GO` para pulsar `Request review`**: cumplir al menos 2 de 3: GSC ≥ `65–80` páginas indexadas, clics/28d > `15–20`, o referrals medibles `> 0` hacia `/tools/` y `/playbooks/`. Si sigue estancado en `.github.io`, evaluar migración a dominio propio TLD.
