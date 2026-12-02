@@ -91,3 +91,15 @@ When an agent or engineer finishes a technical session, resolves an issue, or ad
 
 4. **Unix Verification**:
    - Ensure `grep "^## \[" wiki/log.md` produces a clean, parseable audit trail.
+
+---
+
+## 4. Política de Delegación a Modelos Externos (P0)
+
+- **Regla de 3 condiciones (delegar solo si se cumplen todas):**
+  1. Salida esperada > ~150 líneas o análisis de imagen.
+  2. Contrato estable cubierto por `tools/llm-context.md`.
+  3. Resultado escrito a disco vía `tools/delegate_file.py` sin regresar entero al contexto.
+- **Prohibido delegar:** archivos < 100 líneas, `.env`/secretos (plantilla local), monitoreo recurrente (scripts deterministas) y correcciones puntuales.
+- **1 artefacto = 1 llamada:** aplica únicamente cuando procede delegación.
+- **Imágenes (`analizar_imagen_nvidia`):** exigir respuesta corta y estructurada (JSON o lista).
