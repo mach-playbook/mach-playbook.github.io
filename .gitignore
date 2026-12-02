@@ -39,3 +39,4 @@ undefined:/
 
 # Temporary run scripts
 scripts/run-lh.py
+.delegation_log.jsonl
