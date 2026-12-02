@@ -134,7 +134,26 @@ def publish_to_devto(api_key, post_data, published=True):
         }
     }
 
-    return requests.post(DEVTO_API_URL, json=payload, headers=headers, timeout=15)
+    return requests.post(DEVTO_API_URL, json=payload, headers=headers, timeout=10)
+
+
+def update_devto_article(api_key, article_id, post_data, published=True):
+    """Updates an existing DEV.to article body/tags/canonical via PUT."""
+    headers = {
+        "api-key": api_key,
+        "Content-Type": "application/json",
+        "User-Agent": "MACH-Playbook-Syndicator/1.2",
+    }
+    payload = {
+        "article": {
+            "title": post_data["title"],
+            "body_markdown": post_data["body_markdown"],
+            "published": published,
+            "tags": post_data["tags"],
+            "canonical_url": post_data["canonical_url"],
+        }
+    }
+    return requests.put(f"{DEVTO_API_URL}/{article_id}", json=payload, headers=headers, timeout=10)
 
 
 def main():
@@ -144,8 +163,62 @@ def main():
     parser.add_argument("--post", help="Path to single Markdown post to publish")
     parser.add_argument("--draft", action="store_true", help="Publish as draft instead of live")
     parser.add_argument("--dry-run", action="store_true", help="Validate payload & UTM CTA generation without API calls")
+    parser.add_argument("--update-ctas", action="store_true", help="Backfill UTM CTAs on already synced DEV.to articles")
     parser.add_argument("--limit", type=int, default=0, help="Limit number of posts to publish")
     args = parser.parse_args()
+
+    if args.update_ctas:
+        synced_log = load_synced_log()
+        candidates = [
+            (fname, info)
+            for fname, info in sorted(synced_log.items())
+            if isinstance(info, dict) and info.get("id") and not info.get("cta_updated")
+        ]
+        if args.limit:
+            candidates = candidates[: args.limit]
+        if args.dry_run:
+            for fname, info in candidates:
+                pf = os.path.join("_posts", fname)
+                if not os.path.exists(pf):
+                    continue
+                post_data = parse_jekyll_post(pf)
+                assert post_data and "utm_source=devto" in post_data["body_markdown"], f"Missing CTA in {fname}"
+                print(f"[DRY-RUN CTA OK] id={info['id']} file={fname}")
+            print(f"DRY-RUN CTA PASSED for {len(candidates)} article(s).")
+            return
+        api_key = args.api_key
+        if not api_key:
+            print("ERROR: DEV.to API Key is required for --update-ctas.")
+            sys.exit(1)
+        updated = 0
+        for fname, info in candidates:
+            pf = os.path.join("_posts", fname)
+            if not os.path.exists(pf):
+                continue
+            post_data = parse_jekyll_post(pf)
+            if not post_data:
+                continue
+            for attempt in range(4):
+                try:
+                    resp = update_devto_article(api_key, info["id"], post_data, published=not args.draft)
+                    if resp.status_code in [200, 201]:
+                        info["cta_updated"] = True
+                        info["cta_updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+                        save_synced_log(synced_log)
+                        updated += 1
+                        print(f"[+] Updated CTAs: {fname} (id={info['id']})")
+                        break
+                    elif resp.status_code == 429:
+                        time.sleep(32)
+                    else:
+                        print(f"[!] FAIL ({resp.status_code}) updating {fname}: {resp.text[:160]}")
+                        break
+                except Exception as exc:
+                    print(f"[!] ERROR updating {fname}: {exc}")
+                    time.sleep(3)
+            time.sleep(3.0)
+        print(f"[*] CTA backfill completed. Updated {updated} article(s).")
+        return
 
     if args.post:
         files = [args.post]

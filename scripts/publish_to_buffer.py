@@ -15,6 +15,105 @@ import yaml
 
 BUFFER_GRAPHQL_URL = "https://api.buffer.com/graphql"
 BUFFER_SYNC_LOG = ".buffer_synced.json"
+SITE_BASE = "https://mach-playbook.github.io"
+
+CAMPAIGN_SPOTLIGHTS = [
+    {
+        "id": "tool-mach-evaluator",
+        "kind": "tools",
+        "path": "/tools/",
+        "title": "MACH Architecture Maturity Evaluator (0-100 Pts)",
+        "copy": "Audita tu arquitectura Microservices, API-first, Cloud-native y Headless en 7 dimensiones gratis.",
+        "tags": ["#MACH", "#SoftwareArchitecture", "#CloudNative"],
+    },
+    {
+        "id": "tool-tco-simulator",
+        "kind": "tools",
+        "path": "/tools/",
+        "title": "Interactive TCO & P99 Latency Simulator",
+        "copy": "Simula costos y latencia P99 entre Monolito, MACH Enterprise y Serverless Headless en tiempo real.",
+        "tags": ["#FinOps", "#CloudArchitecture", "#DevOps"],
+    },
+    {
+        "id": "tool-openapi-rate-limit",
+        "kind": "tools",
+        "path": "/tools/",
+        "title": "OpenAPI 3.1 + Token Bucket Rate-Limit Generator",
+        "copy": "Genera políticas de rate limiting y headers X-RateLimit listos para API Gateways.",
+        "tags": ["#OpenAPI", "#APISecurity", "#APIFirst"],
+    },
+    {
+        "id": "tool-sla-calculator",
+        "kind": "tools",
+        "path": "/tools/",
+        "title": "Composite Multi-SaaS SLA Calculator",
+        "copy": "Calcula el SLA compuesto real y error budget mensual al encadenar múltiples proveedores SaaS.",
+        "tags": ["#SRE", "#Reliability", "#MACH"],
+    },
+    {
+        "id": "tool-mcp-security-linter",
+        "kind": "tools",
+        "path": "/tools/",
+        "title": "OpenAPI 3.1 / MCP Security Linter + Pact Generator",
+        "copy": "Detecta riesgos OWASP LLM 2025 y Tool Poisoning en specs OpenAPI 3.1 y servidores MCP.",
+        "tags": ["#AISecurity", "#MCP", "#OWASP"],
+    },
+    {
+        "id": "tool-outbox-cdc-sizer",
+        "kind": "tools",
+        "path": "/tools/",
+        "title": "Transactional Outbox + Debezium CDC Sizer",
+        "copy": "Dimensiona throughput de Outbox, particiones Kafka y retención WAL para CDC sin pérdida de eventos.",
+        "tags": ["#EventDriven", "#Kafka", "#DistributedSystems"],
+    },
+    {
+        "id": "playbook-ai-security",
+        "kind": "playbooks",
+        "path": "/playbooks/",
+        "title": "Playbook: Seguridad en la Era de la IA (OWASP LLM 2025 & MCP)",
+        "copy": "Ruta curada contra EchoLeak, MCP Tool Poisoning, SPIFFE/SPIRE NHIs y defensa en gateways.",
+        "tags": ["#AISecurity", "#ZeroTrust", "#MCP"],
+    },
+    {
+        "id": "playbook-composable-mach",
+        "kind": "playbooks",
+        "path": "/playbooks/",
+        "title": "Playbook: Transición Composable MACH & Strangler Fig",
+        "copy": "Guía paso a paso para migrar monolitos hacia microservicios, API-first y commerce headless.",
+        "tags": ["#MACH", "#Composable", "#Microservices"],
+    },
+    {
+        "id": "playbook-distributed-data",
+        "kind": "playbooks",
+        "path": "/playbooks/",
+        "title": "Playbook: Consistencia Distribuida (Saga, Outbox & CDC)",
+        "copy": "Patrones de producción para transacciones distribuidas sin 2PC bloqueante.",
+        "tags": ["#DistributedSystems", "#CDC", "#SagaPattern"],
+    },
+    {
+        "id": "playbook-finops",
+        "kind": "playbooks",
+        "path": "/playbooks/",
+        "title": "Playbook: FinOps, Unit Economics & Multi-SaaS",
+        "copy": "Optimiza egresos cloud, costos por tenant y contratos multi-vendor en arquitecturas MACH.",
+        "tags": ["#FinOps", "#CloudNative", "#CTO"],
+    },
+]
+
+
+def build_campaign_text(spotlight, service):
+    """Builds channel-appropriate UTM copy (<=270 chars for Twitter/X)."""
+    utm = (
+        f"{SITE_BASE}{spotlight['path']}"
+        f"?utm_source={service.lower()}&utm_medium=social&utm_campaign={spotlight['id']}"
+    )
+    tags_str = " ".join(spotlight["tags"][:3])
+    if "twitter" in service.lower() or service.lower() == "x":
+        base = f"{spotlight['title']}\n{utm}\n{tags_str}"
+        if len(base) <= 270:
+            return base
+        return f"{spotlight['title'][:140]}\n{utm}"
+    return f"{spotlight['title']}\n\n{spotlight['copy']}\n\n{utm}\n\n{tags_str}"
 
 def load_buffer_log():
     if os.path.exists(BUFFER_SYNC_LOG):
@@ -176,8 +275,54 @@ def main():
     parser = argparse.ArgumentParser(description="Schedule/Publish posts to Buffer (X & LinkedIn)")
     parser.add_argument("--api-key", default=os.environ.get("BUFFER_API_KEY"), help="Buffer API Key")
     parser.add_argument("--post", help="Path to single Markdown post")
+    parser.add_argument("--campaign", choices=["tools", "playbooks", "auto"], help="Schedule a UTM spotlight for /tools/ or /playbooks/")
+    parser.add_argument("--dry-run", action="store_true", help="Validate campaign copy and UTM links without API calls")
     parser.add_argument("--now", action="store_true", help="Publish immediately (shareNow) instead of addToQueue")
     args = parser.parse_args()
+
+    if args.campaign:
+        sync_log = load_buffer_log()
+        pool = [
+            s for s in CAMPAIGN_SPOTLIGHTS
+            if (args.campaign == "auto" or s["kind"] == args.campaign)
+            and f"campaign:{s['id']}" not in sync_log
+        ]
+        if not pool:
+            pool = [s for s in CAMPAIGN_SPOTLIGHTS if args.campaign == "auto" or s["kind"] == args.campaign]
+        spotlight = pool[0]
+        if args.dry_run:
+            for svc in ("linkedin", "twitter"):
+                txt = build_campaign_text(spotlight, svc)
+                assert len(txt) <= 270 or svc != "twitter", "Twitter copy exceeds 270 chars"
+                assert f"utm_campaign={spotlight['id']}" in txt, "Missing UTM campaign"
+                print(f"[DRY-RUN {svc.upper()}] len={len(txt)} | {spotlight['id']}")
+            return
+        api_key = args.api_key
+        if not api_key:
+            print("ERROR: Buffer API Key required.")
+            sys.exit(1)
+        channels = get_buffer_channels(api_key)
+        if not channels:
+            sys.exit(1)
+        mode = "shareNow" if args.now else "addToQueue"
+        scheduled = []
+        for c in channels:
+            txt = build_campaign_text(spotlight, c["service"])
+            resp = schedule_post_to_buffer(api_key, c["id"], txt, mode=mode)
+            if resp.status_code == 200:
+                res_data = resp.json().get("data", {}).get("createPost", {})
+                if res_data.get("__typename") == "PostActionSuccess":
+                    p_info = res_data.get("post", {})
+                    scheduled.append({"channel_id": c["id"], "service": c["service"], "post_id": p_info.get("id")})
+        if scheduled:
+            sync_log[f"campaign:{spotlight['id']}"] = {
+                "title": spotlight["title"],
+                "path": spotlight["path"],
+                "channels": scheduled,
+            }
+            save_buffer_log(sync_log)
+            print(f"[+] Campaign {spotlight['id']} scheduled on {len(scheduled)} channel(s).")
+        return
 
     api_key = args.api_key
     if not api_key:

@@ -1,0 +1,79 @@
+name: Referral & Traffic Drip (DEV.to + Buffer)
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+on:
+  schedule:
+    # Lun/Mie/Vie 15:00 UTC (09:00 CST) — cadencia anti-spam sin publicar posts nuevos
+    - cron: '0 15 * * 1,3,5'
+  workflow_dispatch:
+    inputs:
+      campaign:
+        description: 'Spotlight campaign target'
+        required: false
+        type: choice
+        options:
+          - auto
+          - tools
+          - playbooks
+        default: auto
+      devto_update_limit:
+        description: 'Max DEV.to articles to backfill with UTM CTAs per run'
+        required: false
+        type: string
+        default: '5'
+
+permissions:
+  contents: write
+
+jobs:
+  referral-drip:
+    name: Backfill DEV.to CTAs & Schedule Buffer Spotlights
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+        with:
+          token: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Dependencies
+        run: python3 -m pip install requests PyYAML
+
+      - name: Backfill DEV.to UTM CTAs
+        if: ${{ secrets.DEVTO_API_KEY != '' }}
+        env:
+          DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
+        run: |
+          python3 scripts/publish_to_devto.py --update-ctas --limit "${{ github.event.inputs.devto_update_limit || '5' }}"
+
+      - name: Schedule Buffer UTM Spotlight (/tools/ & /playbooks/)
+        if: ${{ secrets.BUFFER_API_KEY != '' }}
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: |
+          python3 scripts/publish_to_buffer.py --campaign "${{ github.event.inputs.campaign || 'auto' }}"
+
+      - name: Commit Sync Ledgers
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+          [ -f .devto_synced.json ] && git add .devto_synced.json
+          [ -f .buffer_synced.json ] && git add .buffer_synced.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(syndication): update DEV.to CTA backfill and Buffer campaign ledgers [skip ci]"
+            git pull --rebase origin main
+            git push origin main
+          else
+            echo "No ledger updates to commit."
+          fi
