@@ -48,18 +48,24 @@ jobs:
         run: python3 -m pip install requests PyYAML
 
       - name: Backfill DEV.to UTM CTAs
-        if: ${{ secrets.DEVTO_API_KEY != '' }}
         env:
           DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
         run: |
-          python3 scripts/publish_to_devto.py --update-ctas --limit "${{ github.event.inputs.devto_update_limit || '5' }}"
+          if [ -z "$DEVTO_API_KEY" ]; then
+            echo "::warning::DEVTO_API_KEY not configured; skipping DEV.to backfill."
+          else
+            python3 scripts/publish_to_devto.py --update-ctas --limit "${{ github.event.inputs.devto_update_limit || '5' }}"
+          fi
 
       - name: Schedule Buffer UTM Spotlight (/tools/ & /playbooks/)
-        if: ${{ secrets.BUFFER_API_KEY != '' }}
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
         run: |
-          python3 scripts/publish_to_buffer.py --campaign "${{ github.event.inputs.campaign || 'auto' }}"
+          if [ -z "$BUFFER_API_KEY" ]; then
+            echo "::warning::BUFFER_API_KEY not configured; skipping Buffer spotlight."
+          else
+            python3 scripts/publish_to_buffer.py --campaign "${{ github.event.inputs.campaign || 'auto' }}"
+          fi
 
       - name: Commit Sync Ledgers
         env:
