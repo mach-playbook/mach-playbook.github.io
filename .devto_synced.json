@@ -17,7 +17,9 @@
     "id": 4824257,
     "url": "https://dev.to/merolhack/centralized-observability-distributed-tracing-logging-and-metrics-for-microservices-1oh1",
     "canonical_url": "https://mach-playbook.github.io/posts/centralized-observability-distributed-tracing-logging-and-metrics-for-microservices/",
-    "synced_at": "2026-10-09T16:02:58Z"
+    "synced_at": "2026-10-09T16:02:58Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-04T22:24:33Z"
   },
   "2026-04-04-feature-flagging-in-cloud-native-deployments-canary-releases-and-zero-downtime-rollouts.md": {
     "id": 4824259,
@@ -139,25 +141,33 @@
     "id": 4824303,
     "url": "https://dev.to/merolhack/case-study-how-nike-scaled-with-mach-flash-sales-global-storefronts-independent-services-4ghg",
     "canonical_url": "https://mach-playbook.github.io/posts/case-study-how-nike-scaled-with-mach-flash-sales-global-storefronts-independent-services/",
-    "synced_at": "2026-10-09T16:09:45Z"
+    "synced_at": "2026-10-09T16:09:45Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-04T22:24:26Z"
   },
   "2026-04-04-case-study-sephoras-omnichannel-transformation-with-headless-architecture.md": {
     "id": 4824304,
     "url": "https://dev.to/merolhack/case-study-sephoras-omnichannel-transformation-with-headless-architecture-5gf0",
     "canonical_url": "https://mach-playbook.github.io/posts/case-study-sephoras-omnichannel-transformation-with-headless-architecture/",
-    "synced_at": "2026-10-09T16:09:49Z"
+    "synced_at": "2026-10-09T16:09:49Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-04T22:24:29Z"
   },
   "2026-04-04-ci-cd-pipelines-for-headless-platforms-independent-deployments-without-breaking-the-frontend.md": {
     "id": 4824306,
     "url": "https://dev.to/merolhack/cicd-pipelines-for-headless-platforms-independent-deployments-without-breaking-the-frontend-43m2",
     "canonical_url": "https://mach-playbook.github.io/posts/ci-cd-pipelines-for-headless-platforms-independent-deployments-without-breaking-the-frontend/",
-    "synced_at": "2026-10-09T16:10:27Z"
+    "synced_at": "2026-10-09T16:10:27Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-04T22:24:36Z"
   },
   "2026-04-04-circuit-breaker-pattern-protecting-your-services-from-cascading-failures.md": {
     "id": 4824307,
     "url": "https://dev.to/merolhack/circuit-breaker-pattern-protecting-your-services-from-cascading-failures-55mi",
     "canonical_url": "https://mach-playbook.github.io/posts/circuit-breaker-pattern-protecting-your-services-from-cascading-failures/",
-    "synced_at": "2026-10-09T16:10:31Z"
+    "synced_at": "2026-10-09T16:10:31Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-04T22:24:39Z"
   },
   "2026-04-04-composing-best-of-breed-technology-why-specialized-vendors-beat-all-in-one-suites.md": {
     "id": 4824315,
