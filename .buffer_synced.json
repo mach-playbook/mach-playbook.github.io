@@ -702,5 +702,21 @@
         "post_id": "6b133dab7dfe7571aa04b5d9"
       }
     ]
+  },
+  "campaign:tool-openapi-rate-limit": {
+    "title": "OpenAPI 3.1 + Token Bucket Rate-Limit Generator",
+    "path": "/tools/",
+    "channels": [
+      {
+        "channel_id": "6ac9378e6a5c39ccb6658af6",
+        "service": "twitter",
+        "post_id": "6b1782a92b7208a76144a44e"
+      },
+      {
+        "channel_id": "6ac9375c6a5c39ccb66587b3",
+        "service": "linkedin",
+        "post_id": "6b1782a98f7a00e624f1532a"
+      }
+    ]
   }
 }

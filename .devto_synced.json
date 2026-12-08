@@ -173,13 +173,17 @@
     "id": 4824315,
     "url": "https://dev.to/merolhack/composing-best-of-breed-technology-why-specialized-vendors-beat-all-in-one-suites-624",
     "canonical_url": "https://mach-playbook.github.io/posts/composing-best-of-breed-technology-why-specialized-vendors-beat-all-in-one-suites/",
-    "synced_at": "2026-10-09T16:12:12Z"
+    "synced_at": "2026-10-09T16:12:12Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-08T04:07:56Z"
   },
   "2026-04-04-cqrs-and-event-sourcing-separating-reads-and-writes-in-data-heavy-services.md": {
     "id": 4824316,
     "url": "https://dev.to/merolhack/cqrs-and-event-sourcing-separating-reads-and-writes-in-data-heavy-services-2abg",
     "canonical_url": "https://mach-playbook.github.io/posts/cqrs-and-event-sourcing-separating-reads-and-writes-in-data-heavy-services/",
-    "synced_at": "2026-10-09T16:12:18Z"
+    "synced_at": "2026-10-09T16:12:18Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-08T04:07:59Z"
   },
   "2026-04-04-event-driven-architecture-in-e-commerce-async-messaging-for-orders-inventory-and-shipping.md": {
     "id": 4824321,
@@ -707,19 +711,25 @@
     "id": 4824584,
     "url": "https://dev.to/merolhack/clean-rest-api-design-practical-rules-for-modern-backend-engineers-39ji",
     "canonical_url": "https://mach-playbook.github.io/posts/clean-rest-api-design-practical-rules-for-modern-backend-engineers/",
-    "synced_at": "2026-10-09T16:44:36Z"
+    "synced_at": "2026-10-09T16:44:36Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-08T04:07:52Z"
   },
   "2026-04-04-data-ownership-in-microservices-why-services-must-own-their-databases.md": {
     "id": 4824585,
     "url": "https://dev.to/merolhack/data-ownership-in-microservices-why-services-must-own-their-databases-1m6l",
     "canonical_url": "https://mach-playbook.github.io/posts/data-ownership-in-microservices-why-services-must-own-their-databases/",
-    "synced_at": "2026-10-09T16:44:40Z"
+    "synced_at": "2026-10-09T16:44:40Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-08T04:08:02Z"
   },
   "2026-04-04-demystifying-mach-a-beginners-guide-to-modern-architecture.md": {
     "id": 4824589,
     "url": "https://dev.to/merolhack/demystifying-mach-a-beginners-guide-to-modern-architecture-25ab",
     "canonical_url": "https://mach-playbook.github.io/posts/demystifying-mach-a-beginners-guide-to-modern-architecture/",
-    "synced_at": "2026-10-09T16:45:17Z"
+    "synced_at": "2026-10-09T16:45:17Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-08T04:08:06Z"
   },
   "2026-10-09-change-data-capture-cdc-con-debezium-y-kafka-para-sincronizar-erps-legados-con-almacenes-de-lectura.md": {
     "id": 4824997,
