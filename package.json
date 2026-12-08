@@ -7,7 +7,12 @@
     "test": "docker build --target test -t mach-playbook:test .",
     "docker:build": "docker build -t mach-playbook:latest .",
     "docker:run": "docker run -p 8080:80 mach-playbook:latest",
-    "docker:test": "docker-compose run --rm test"
+    "docker:test": "docker-compose run --rm test",
+    "wiki:sync-notebook": "node scripts/sync-wiki-to-notebook.mjs",
+    "wiki:sync-notebook:if-changed": "node scripts/sync-wiki-to-notebook.mjs --if-changed",
+    "notebook:purge": "node scripts/purge-notebook-sources.mjs",
+    "ops:ledger": "python3 scripts/mcp_budget_ledger.py --summary-md",
+    "ops:clean-ntfs": "python3 scripts/clean_ntfs_zones.py"
   },
   "keywords": [],
   "author": "",

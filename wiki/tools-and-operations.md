@@ -90,10 +90,12 @@ python3 scripts/submit-indexnow.py
 python3 scripts/fetch-telemetry-and-logs.py --sitemap-source live
 ```
 
-### K. Orchestration Efficiency & Deterministic Monitoring (P0/P1/P2)
+### K. Orchestration Efficiency, Operational Scripts & Deterministic Monitoring (P0/P1/P2)
 - **Disk-Writing Delegation (`tools/delegate_file.py` + `tools/llm-context.md`)**: Invokes external models with automatic fallback (`architecture`, `boilerplate`, `offline`) and validates `.py` (`py_compile`) / `.js` (`node --check` CommonJS), returning only `OK <lines> <bytes>`.
 - **Deterministic Monitoring Rule (P1.2)**: All recurring audits MUST run via CLI scripts (`fetch-telemetry-and-logs.py`, `audit-gsc-indexation.py`, `manage_gitguardian.py`, `test-e2e-browser.py`). Before launching `browser` or `chrome-devtools`, state in 1 line why the deterministic script cannot cover it (e.g. OAuth-authenticated GSC/GA4/AdSense consoles).
 - **Delegation Telemetry (`tools/log_delegation.py`)**: Tracks model, size threshold (`>=150` lines), and coordinator correction rate (`< 20%` target).
+- **MCP Budget Ledger (`scripts/mcp_budget_ledger.py` / `npm run ops:ledger`)**: Aggregates `.metrics/ai_telemetry.jsonl` and global `agent-telemetry.jsonl` into a Markdown table (`Fallo %`, `P95`, quota alerts `≤ 20%`, `ALERTA ESTABILIDAD`, `ALERTA ROUTING`).
+- **NTFS Zone Cleaner (`scripts/clean_ntfs_zones.py` / `npm run ops:clean-ntfs`)**: Pure Python 3.8+ cleaner for `*:Zone.Identifier` artifacts without inline `find` (supports `--dry-run`).
 
 ---
 
@@ -164,21 +166,18 @@ In Google Analytics 4, the Setup Assistant (`task-assistant`) enforces a **progr
 
 ---
 
-## 6. Secondary Model Delegation via Ollama MCP (`consultar_modelo_local`)
+## 6. Secondary Model Delegation (`ai-router` → `delegar_ia`) & Session Governance
 
-To minimize primary LLM token utilization, all agents and automated tools MUST delegate routine and mechanical tasks via the Model Context Protocol (MCP) server `ollama-local`:
+To minimize primary LLM token utilization, all agents MUST use **`ai-router` → `delegar_ia(prompt, task_type, sensitive)`** as the single delegation entry point (`gemma4:cloud` and `qwen3:8b-8k` are retired/obsolete):
 
-### Operational Cascade & Pre-Check
-1. **Priority 1 — `gemma4:cloud`**: Always evaluated first. The tool `consultar_modelo_local` automatically queries the Ollama weekly usage API (`https://ollama.com/api/usage`). If weekly usage is below 90%, it routes requests to Gemma 4 (31B) in the cloud.
-2. **Priority 2 — `qwen3:8b-8k`**: If the weekly quota is exhausted or if cloud connectivity fails, the tool seamlessly falls back to local Qwen3 8B (~5.22 GB memory footprint, 8k context window).
+### Active Provider Matrix
+- **Sin secretos** (copy, docs, wiki, summaries, diffs, boilerplate): **`groq-cloud`** (`openai/gpt-oss-120b` / `gpt-oss-20b`), fallback **`nvidia-nim`** (`lightning`).
+- **Arquitectura / priorización P0–P3 / visión**: **`nvidia-nim`** (`nvidia/nemotron-3.5-lightning-30b` / `nvidia/nemotron-3.5-super-vl-120b`).
+- **Secretos** (`.env`, tokens, SSH keys, PII) **u offline (≤ 1.5 KB)**: **`ollama-local`** (`qwen3:8b-agent`, `offline_only=True`, fail-closed via `/api/chat` with `think: false`).
 
-### Fluid Absorption of Routine Tasks
-The `consultar_modelo_local` tool executes the weekly quota pre-check and responds fluidly to absorb:
-- Docstrings, code comments, and type annotations
-- Simple code boilerplate and repetitive formatting
-- Markdown cleanup, table formatting, and regex patterns
-- Translation of mechanical texts and changelogs
-- Isolated single-prompt QA not requiring multi-file architectural context
+### Session & Shell Rules
+- **Control de Historial**: 1 single phase per conversation; when switching phases, generate a handoff ≤ 2 KB and use `/compact` or open a new conversation.
+- **PowerShell 5.1 → WSL**: Prohibited to pass nested double quotes or inline pipes `|` inside `wsl.exe -- bash -c`; use dedicated `.py`/`.sh` scripts with `timeout <N>s ... < /dev/null`.
 
 ---
 
@@ -239,9 +238,9 @@ Raw exports and server logs are archived under [`wiki/sources/audit-2026-11-22/`
 
 ---
 
-## 10. Local `qwen3:8b-8k` Batch Workflow & Hardened Quality Pipeline (2026-11-22)
+## 10. Historical Local Batch Workflow (`qwen3:8b-8k`, 2026-11-22 — Migrated to `qwen3:8b-agent`)
 
-1. **Direct Local Ollama Orchestration (`qwen3:8b-8k`)**:
+1. **Historical Direct Local Ollama Orchestration (`qwen3:8b-8k`, later migrated to `qwen3:8b-agent`)**:
    - Invoked `http://localhost:11434/api/chat` with `"model": "qwen3:8b-8k"`, `"stream": false`, `"think": false`, `"num_ctx": 8192`, `"repeat_penalty": 1.15`, explicit HTTP socket timeouts (`120–240s`), defensive `<think>` tag stripping, and resumable `.progress.json` checkpoints outside git.
    - **Hard-won safeguards built from runtime catches**:
      - Exact **OWASP Top 10 for LLM Applications 2025** legend embedded in system prompts to prevent label misattribution (`LLM01`..`LLM10`).

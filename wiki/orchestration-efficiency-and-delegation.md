@@ -30,12 +30,17 @@
 
 ---
 
-## 3. Gobernanza Tripartita MCP & Observaciones de Runtime
+## 3. Gobernanza MCP Vigente (`ai-router`), Control de Historial & Anti-Quoting
 
-| Servidor MCP | Uso Estricto | Observación de Runtime (2026-12-02) |
+- **Punto de entrada único**: `ai-router` → `delegar_ia(prompt, task_type, sensitive)`. *(Los modelos `gemma4:cloud` [HTTP 402] y `qwen3:8b-8k` quedan retirados).*
+
+| Proveedor MCP | Uso Estricto | Modelo / Fallback |
 | :--- | :--- | :--- |
-| **`ollama-local`** | Secretos, `.env`, trabajo offline | Puede estar offline (`127.0.0.1:11434` inactivo) |
-| **`nvidia-nim`** | Visión (`super_vl`), 1M ctx (`kimi`), arquitectura | Puede devolver `503 Service Unavailable`; activar fallback |
-| **`groq-cloud`** | Respuestas rápidas LPU (`gpt-oss-120b`, `qwen`) | Operativo (~500 tok/s) para análisis y boilerplate |
+| **`groq-cloud`** | Sin secretos: copy, docs, wiki, resúmenes, diffs, boilerplate | `openai/gpt-oss-120b` (`gpt-oss-20b` formato simple); fallback `nvidia-nim` (`lightning`) |
+| **`nvidia-nim`** | Arquitectura, priorización P0–P3, contexto largo, visión | `nvidia/nemotron-3.5-lightning-30b` / `nvidia/nemotron-3.5-super-vl-120b` |
+| **`ollama-local`** | Secretos (`.env`, tokens, llaves SSH, PII) u offline (≤ 1.5 KB) | `qwen3:8b-agent` (`offline_only=True`, fail-closed vía `/api/chat` con `think: false`) |
 
+- **Control de historial**: 1 sola fase por conversación; al cambiar de fase generar un handoff ≤ 2 KB y usar `/compact` o abrir conversación nueva.
+- **PowerShell 5.1 → WSL**: Prohibido pasar comillas dobles anidadas o pipes `|` inline en `wsl.exe -- bash -c`; usar scripts `.py`/`.sh` dedicados con `timeout <N>s ... < /dev/null`.
+- **Scripts operativos**: `scripts/mcp_budget_ledger.py --summary-md` (`npm run ops:ledger`) y `scripts/clean_ntfs_zones.py --dry-run` (`npm run ops:clean-ntfs`).
 - **Acción fuera del repo (IDE)**: Desactivar servidores MCP no usados en `mach-playbook` (ej. `ffmpeg-avtool`, `filesystem-cadensa`, `wordpress`, `data-agent-kit`) para eliminar su costo fijo de esquemas por turno.

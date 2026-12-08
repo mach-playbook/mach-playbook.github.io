@@ -35,7 +35,7 @@ MODEL_MAP = {
     "nvidia:lightning": ("nvidia", "nvidia/nemotron-3.5-lightning-30b"),
     "groq:gpt-oss-120b": ("groq", "openai/gpt-oss-120b"),
     "groq:qwen": ("groq", "qwen/qwen3.8-27b"),
-    "ollama-local": ("ollama", "qwen3:8b-8k"),
+    "ollama-local": ("ollama", "qwen3:8b-agent"),
 }
 
 CASCADES = {

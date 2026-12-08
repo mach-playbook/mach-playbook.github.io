@@ -58,39 +58,21 @@ Whenever new content (posts, pages, tabs) is generated—whether in **Antigravit
 
 ---
 
-## 4. MANDATORY SECONDARY MODEL DELEGATION VIA OLLAMA MCP (`gemma4:cloud` &rarr; `qwen3:8b-8k`)
+## 4. MANDATORY SECONDARY MODEL DELEGATION (`ai-router` → `delegar_ia`)
 
 > ⚠️ **MANDATORY DIRECTIVE FOR ALL AGENTS & SESSIONS**:
-> Whenever a task is routine, mechanical, or low-risk, ALL AGENTS **MUST** delegate its execution using the MCP tool `consultar_modelo_local` (`ServerName="ollama-local"`).
->
-> **Model Hierarchy & Execution Logic:**
-> 1. **ALWAYS use `gemma4:cloud` first** whenever there is sufficient weekly usage quota available (< 90%).
-> 2. **SUBSEQUENTLY use `qwen3:8b-8k`** (local model, ~5.22 GB memory footprint, 8k context) as automatic fallback if weekly cloud quota is exhausted or if the cloud connection fails.
->
-> **MCP Tool Behavior (`consultar_modelo_local`):**
-> The `consultar_modelo_local` tool natively executes an automated pre-check of the weekly quota against the usage API and responds fluidly to absorb routine and mechanical tasks, eliminating primary agent token consumption and executing with minimal latency.
+> Whenever a task is mechanical or delegable, ALL AGENTS **MUST** use **`ai-router` → `delegar_ia(prompt, task_type, sensitive)`** as the single entry point.
+> *(Note: `gemma4:cloud` [HTTP 402] and `qwen3:8b-8k` are retired/obsolete; never use them.)*
 
-### Delegation Matrix:
+### Routing Policy & Delegation Matrix
 
-| Task Type | Action | Execution Tool |
-| :--- | :---: | :--- |
-| **Docstrings, Comments & Type Annotations** | **MUST DELEGATE** | `ollama-local` &rarr; `consultar_modelo_local` (`gemma4:cloud` &rarr; `qwen3:8b-8k`) |
-| **Simple Code Boilerplate & Repetitive Formatting** | **MUST DELEGATE** | `ollama-local` &rarr; `consultar_modelo_local` (`gemma4:cloud` &rarr; `qwen3:8b-8k`) |
-| **Basic Markdown Formatting, Clean-up & Regex** | **MUST DELEGATE** | `ollama-local` &rarr; `consultar_modelo_local` (`gemma4:cloud` &rarr; `qwen3:8b-8k`) |
-| **Quick Mechanical Text/Summary Translations** | **MUST DELEGATE** | `ollama-local` &rarr; `consultar_modelo_local` (`gemma4:cloud` &rarr; `qwen3:8b-8k`) |
-| **Isolated Question Answering (No Multi-file Context)** | **MUST DELEGATE** | `ollama-local` &rarr; `consultar_modelo_local` (`gemma4:cloud` &rarr; `qwen3:8b-8k`) |
-| **Routine Data Transformations & Dictionaries/Mappings** | **MUST DELEGATE** | `ollama-local` &rarr; `consultar_modelo_local` (`gemma4:cloud` &rarr; `qwen3:8b-8k`) |
-| **High-level System Architecture & Technical Design** | **DO NOT DELEGATE** | Primary Reasoning Agent (Antigravity) |
-| **Multi-file Refactoring & Dependency Management** | **DO NOT DELEGATE** | Primary Reasoning Agent (Antigravity) |
-| **Git Operations, CI/CD Pipeline & Deployment Workflows** | **DO NOT DELEGATE** | Primary Reasoning Agent (Antigravity) |
-| **Critical Security, AdSense Policy & Data Integrity Tasks**| **DO NOT DELEGATE** | Primary Reasoning Agent (Antigravity) |
+| Task Type | Primary Provider | Model | Fallback |
+| :--- | :--- | :--- | :--- |
+| **Copy, docs, wiki, summaries, diffs, boilerplate (no secrets)** | **`groq-cloud`** | `openai/gpt-oss-120b` (`gpt-oss-20b` simple formatting) | `nvidia-nim` (`lightning`) |
+| **Architecture, P0–P3 prioritization, long context, vision** | **`nvidia-nim`** | `nvidia/nemotron-3.5-lightning-30b` / `nvidia/nemotron-3.5-super-vl-120b` | `groq-cloud` (`gpt-oss-120b`) / None (vision) |
+| **Secrets (`.env`, tokens, SSH keys, PII) or offline (≤ 1.5 KB)** | **`ollama-local`** | `qwen3:8b-agent` (`offline_only=True`, fail-closed via `/api/chat` with `think: false`) | **None (fail-closed)** |
 
-### Technical Specifications: Secondary Models
-- **Priority 1 (Cloud)**: `gemma4:cloud` (Google DeepMind Gemma 4 31B via Ollama Cloud API; active when weekly quota < 90%)
-- **Priority 2 (Local Fallback)**: `qwen3:8b-8k` (Alibaba Cloud Qwen3 8.2B dense decoder, `Q4_K_M` GGUF, ~5.22 GB memory footprint, 8,192 active context window)
-- **Pre-check Quota Check**: Evaluated automatically by `consultar_modelo_local` prior to routing to cloud
-- **Ollama API Endpoint**: `http://localhost:11434/v1/chat/completions`
-- **MCP Bridge**: `C:\Users\lenin\Documents\AIDevelopment\ollama\ollama_mcp_server.py`
+- **DO NOT DELEGATE**: multi-file architectural/design decisions, changes touching >1 file, deep repo dependency analysis, git/CI/CD workflows, or critical security/AdSense policy tasks.
 
 ---
 
@@ -104,5 +86,17 @@ Whenever new content (posts, pages, tabs) is generated—whether in **Antigravit
 > 3. **Decouple `stdin`**: Always pipe `< /dev/null` or pass non-interactive flags (`GIT_TERMINAL_PROMPT=0`, `DEBIAN_FRONTEND=noninteractive`, `--yes`) so any unexpected interactive prompt fails immediately rather than freezing for hours.
 > 4. **Socket Timeouts**: Every network/HTTP call in Python (`requests`, `urllib`) or Node.js (`fetch`) MUST include an explicit timeout (`timeout=15`, `AbortSignal.timeout(...)`).
 > 5. **Disk Checkpoints**: Batch operations MUST log progress in a persistent state file (`.progress.json`) to allow automatic resume on interruption.
+
+---
+
+## 6. CONTEXT HISTORY CONTROL & POWERSHELL 5.1 → WSL ANTI-QUOTING
+
+1. **Context History Control**:
+   - Execute **1 single phase per conversation** (do not mix unrelated audits, Docker, OAuth, CI/CD, and SEO in one long thread).
+   - When switching phases, generate a concise handoff **≤ 2 KB** and run `/compact` or open a new conversation.
+
+2. **PowerShell 5.1 → WSL Rule (Anti-Quoting)**:
+   - **PROHIBITED**: Passing nested double quotes or inline pipes `|` inside `wsl.exe -- bash -c "..."`.
+   - **MANDATORY**: Use dedicated `.py` or `.sh` scripts invoked cleanly with `timeout <N>s ... < /dev/null`.
 
 

@@ -103,6 +103,7 @@ Para blindar el repositorio contra cualquier bloqueo desatendido, todo agente de
 | **Procesos Chrome CDP colgados** | Puertos 9455/9456 bloqueados tras fallo en tests | Bloque `try...finally` garantizando `chrome.kill()` y `timeout=10` en `urlopen` |
 | **Paso de GitHub Actions trabado** | Runner consumiendo cuota hasta el límite de 6 horas | Declarar `timeout-minutes: 15` a nivel de job en todos los workflows |
 | **Llamada interactiva en scripts del agente** | Agente en espera infinita aguardando respuesta de terminal | Ejecutar comandos desatendidos con `< /dev/null` |
+| **Quoting roto PowerShell 5.1 → WSL** | Comillas dobles anidadas o pipes `|` inline en `wsl.exe -- bash -c` fallan o truncan argumentos | Prohibido usar comillas anidadas o pipes inline; usar scripts `.py`/`.sh` dedicados con `timeout <N>s ... < /dev/null` |
 
 ---
 
