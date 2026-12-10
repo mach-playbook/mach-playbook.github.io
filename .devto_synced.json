@@ -25,7 +25,9 @@
     "id": 4824259,
     "url": "https://dev.to/merolhack/feature-flagging-in-cloud-native-deployments-canary-releases-and-zero-downtime-rollouts-2ehm",
     "canonical_url": "https://mach-playbook.github.io/posts/feature-flagging-in-cloud-native-deployments-canary-releases-and-zero-downtime-rollouts/",
-    "synced_at": "2026-10-09T16:03:15Z"
+    "synced_at": "2026-10-09T16:03:15Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-10T05:35:24Z"
   },
   "2026-04-04-the-distributed-monolith-trap-how-microservices-become-what-they-replace.md": {
     "id": 4824260,
@@ -189,25 +191,33 @@
     "id": 4824321,
     "url": "https://dev.to/merolhack/event-driven-architecture-in-e-commerce-async-messaging-for-orders-inventory-and-shipping-2oc7",
     "canonical_url": "https://mach-playbook.github.io/posts/event-driven-architecture-in-e-commerce-async-messaging-for-orders-inventory-and-shipping/",
-    "synced_at": "2026-10-09T16:13:29Z"
+    "synced_at": "2026-10-09T16:13:29Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-10T05:35:20Z"
   },
   "2026-04-04-idempotency-in-api-design-safe-retries-for-payments-and-critical-operations.md": {
     "id": 4824322,
     "url": "https://dev.to/merolhack/idempotency-in-api-design-safe-retries-for-payments-and-critical-operations-a80",
     "canonical_url": "https://mach-playbook.github.io/posts/idempotency-in-api-design-safe-retries-for-payments-and-critical-operations/",
-    "synced_at": "2026-10-09T16:13:33Z"
+    "synced_at": "2026-10-09T16:13:33Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-10T05:35:27Z"
   },
   "2026-04-04-implementing-api-governance-enforcing-consistency-across-all-your-services.md": {
     "id": 4824326,
     "url": "https://dev.to/merolhack/implementing-api-governance-enforcing-consistency-across-all-your-services-pf7",
     "canonical_url": "https://mach-playbook.github.io/posts/implementing-api-governance-enforcing-consistency-across-all-your-services/",
-    "synced_at": "2026-10-09T16:14:17Z"
+    "synced_at": "2026-10-09T16:14:17Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-10T05:35:31Z"
   },
   "2026-04-04-managing-api-versioning-evolving-endpoints-without-breaking-integrations.md": {
     "id": 4824327,
     "url": "https://dev.to/merolhack/managing-api-versioning-evolving-endpoints-without-breaking-integrations-2e2p",
     "canonical_url": "https://mach-playbook.github.io/posts/managing-api-versioning-evolving-endpoints-without-breaking-integrations/",
-    "synced_at": "2026-10-09T16:14:24Z"
+    "synced_at": "2026-10-09T16:14:24Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-10T05:35:34Z"
   },
   "2026-04-04-microservices-at-scale-engineering-debt-and-system-complexity.md": {
     "id": 4824335,
