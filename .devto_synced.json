@@ -33,7 +33,9 @@
     "id": 4824260,
     "url": "https://dev.to/merolhack/the-distributed-monolith-trap-how-microservices-become-what-they-replace-2ni5",
     "canonical_url": "https://mach-playbook.github.io/posts/the-distributed-monolith-trap-how-microservices-become-what-they-replace/",
-    "synced_at": "2026-10-09T16:03:30Z"
+    "synced_at": "2026-10-09T16:03:30Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-12T07:31:13Z"
   },
   "2026-04-04-video-review-reacting-to-netflixs-architecture-what-we-can-learn-and-what-doesnt-apply.md": {
     "id": 4824264,
@@ -223,25 +225,33 @@
     "id": 4824335,
     "url": "https://dev.to/merolhack/microservices-at-scale-engineering-debt-and-system-complexity-26n",
     "canonical_url": "https://mach-playbook.github.io/posts/microservices-at-scale-engineering-debt-and-system-complexity/",
-    "synced_at": "2026-10-09T16:15:02Z"
+    "synced_at": "2026-10-09T16:15:02Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-12T07:31:00Z"
   },
   "2026-04-04-service-boundaries-by-domain-applying-ddd-bounded-contexts-to-microservices.md": {
     "id": 4824336,
     "url": "https://dev.to/merolhack/service-boundaries-by-domain-applying-ddd-bounded-contexts-to-microservices-3gfp",
     "canonical_url": "https://mach-playbook.github.io/posts/service-boundaries-by-domain-applying-ddd-bounded-contexts-to-microservices/",
-    "synced_at": "2026-10-09T16:15:05Z"
+    "synced_at": "2026-10-09T16:15:05Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-12T07:31:03Z"
   },
   "2026-04-04-service-mesh-vs-api-gateway-choosing-the-right-tool-for-the-right-layer.md": {
     "id": 4824337,
     "url": "https://dev.to/merolhack/service-mesh-vs-api-gateway-choosing-the-right-tool-for-the-right-layer-46ib",
     "canonical_url": "https://mach-playbook.github.io/posts/service-mesh-vs-api-gateway-choosing-the-right-tool-for-the-right-layer/",
-    "synced_at": "2026-10-09T16:15:42Z"
+    "synced_at": "2026-10-09T16:15:42Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-12T07:31:07Z"
   },
   "2026-04-04-sizing-your-microservices-how-to-find-the-right-service-granularity.md": {
     "id": 4824338,
     "url": "https://dev.to/merolhack/sizing-your-microservices-how-to-find-the-right-service-granularity-71m",
     "canonical_url": "https://mach-playbook.github.io/posts/sizing-your-microservices-how-to-find-the-right-service-granularity/",
-    "synced_at": "2026-10-09T16:15:46Z"
+    "synced_at": "2026-10-09T16:15:46Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-12T07:31:10Z"
   },
   "2026-04-04-the-real-cost-of-microservices-operational-overhead-nobody-warns-you-about.md": {
     "id": 4824342,
