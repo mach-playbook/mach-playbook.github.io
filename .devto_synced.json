@@ -257,31 +257,41 @@
     "id": 4824342,
     "url": "https://dev.to/merolhack/the-real-cost-of-microservices-operational-overhead-nobody-warns-you-about-gcf",
     "canonical_url": "https://mach-playbook.github.io/posts/the-real-cost-of-microservices-operational-overhead-nobody-warns-you-about/",
-    "synced_at": "2026-10-09T16:16:23Z"
+    "synced_at": "2026-10-09T16:16:23Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-15T11:55:11Z"
   },
   "2026-04-04-the-role-of-openapi-in-contract-driven-development.md": {
     "id": 4824343,
     "url": "https://dev.to/merolhack/the-role-of-openapi-in-contract-driven-development-4kme",
     "canonical_url": "https://mach-playbook.github.io/posts/the-role-of-openapi-in-contract-driven-development/",
-    "synced_at": "2026-10-09T16:16:28Z"
+    "synced_at": "2026-10-09T16:16:28Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-15T11:55:14Z"
   },
   "2026-04-04-the-saga-pattern-managing-distributed-transactions-without-two-phase-commit.md": {
     "id": 4824350,
     "url": "https://dev.to/merolhack/the-saga-pattern-managing-distributed-transactions-without-two-phase-commit-2h58",
     "canonical_url": "https://mach-playbook.github.io/posts/the-saga-pattern-managing-distributed-transactions-without-two-phase-commit/",
-    "synced_at": "2026-10-09T16:17:05Z"
+    "synced_at": "2026-10-09T16:17:05Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-15T11:55:17Z"
   },
   "2026-04-04-the-strangler-fig-pattern-migrating-a-monolith-without-a-big-bang-rewrite.md": {
     "id": 4824351,
     "url": "https://dev.to/merolhack/the-strangler-fig-pattern-migrating-a-monolith-without-a-big-bang-rewrite-38en",
     "canonical_url": "https://mach-playbook.github.io/posts/the-strangler-fig-pattern-migrating-a-monolith-without-a-big-bang-rewrite/",
-    "synced_at": "2026-10-09T16:17:09Z"
+    "synced_at": "2026-10-09T16:17:09Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-15T11:55:21Z"
   },
   "2026-04-04-understanding-headless-cms-decoupling-content-from-presentation.md": {
     "id": 4824356,
     "url": "https://dev.to/merolhack/understanding-headless-cms-decoupling-content-from-presentation-1o78",
     "canonical_url": "https://mach-playbook.github.io/posts/understanding-headless-cms-decoupling-content-from-presentation/",
-    "synced_at": "2026-10-09T16:17:46Z"
+    "synced_at": "2026-10-09T16:17:46Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-15T11:55:24Z"
   },
   "2026-04-04-video-review-configuring-your-service-mesh-gateway-api-and-routing-in-practice.md": {
     "id": 4824357,
