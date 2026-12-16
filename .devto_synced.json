@@ -41,7 +41,9 @@
     "id": 4824264,
     "url": "https://dev.to/merolhack/video-review-reacting-to-netflixs-architecture-what-we-can-learn-and-what-doesnt-apply-26n5",
     "canonical_url": "https://mach-playbook.github.io/posts/video-review-reacting-to-netflixs-architecture-what-we-can-learn-and-what-doesnt-apply/",
-    "synced_at": "2026-10-09T16:03:46Z"
+    "synced_at": "2026-10-09T16:03:46Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-16T22:32:47Z"
   },
   "2026-07-24-habilidades-sistema-ia-ides-modernos.md": {
     "id": 4824267,
@@ -297,25 +299,33 @@
     "id": 4824357,
     "url": "https://dev.to/merolhack/video-review-configuring-your-service-mesh-gateway-api-and-routing-in-practice-1bmk",
     "canonical_url": "https://mach-playbook.github.io/posts/video-review-configuring-your-service-mesh-gateway-api-and-routing-in-practice/",
-    "synced_at": "2026-10-09T16:17:50Z"
+    "synced_at": "2026-10-09T16:17:50Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-16T22:32:40Z"
   },
   "2026-04-04-video-review-martin-fowler-on-microservices-key-takeaways.md": {
     "id": 4824361,
     "url": "https://dev.to/merolhack/video-review-martin-fowler-on-microservices-key-takeaways-1klc",
     "canonical_url": "https://mach-playbook.github.io/posts/video-review-martin-fowler-on-microservices-key-takeaways/",
-    "synced_at": "2026-10-09T16:18:27Z"
+    "synced_at": "2026-10-09T16:18:27Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-16T22:32:43Z"
   },
   "2026-04-04-when-not-to-use-microservices-a-decision-framework.md": {
     "id": 4824363,
     "url": "https://dev.to/merolhack/when-not-to-use-microservices-a-decision-framework-1c5n",
     "canonical_url": "https://mach-playbook.github.io/posts/when-not-to-use-microservices-a-decision-framework/",
-    "synced_at": "2026-10-09T16:18:31Z"
+    "synced_at": "2026-10-09T16:18:31Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-16T22:32:50Z"
   },
   "2026-07-22-infraestructura-voip-cloud-native.md": {
     "id": 4824365,
     "url": "https://dev.to/merolhack/estrategias-de-enrutamiento-voip-y-senalizacion-sip-en-infraestructuras-cloud-native-26e2",
     "canonical_url": "https://mach-playbook.github.io/posts/infraestructura-voip-cloud-native/",
-    "synced_at": "2026-10-09T16:19:08Z"
+    "synced_at": "2026-10-09T16:19:08Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-16T22:32:54Z"
   },
   "2026-07-22-orquestacion-mach-multi-nube.md": {
     "id": 4824366,

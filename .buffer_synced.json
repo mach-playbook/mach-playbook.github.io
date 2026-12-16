@@ -766,5 +766,21 @@
         "post_id": "6b212ab01900d488d19c6332"
       }
     ]
+  },
+  "campaign:playbook-ai-security": {
+    "title": "Playbook: Seguridad en la Era de la IA (OWASP LLM 2025 & MCP)",
+    "path": "/playbooks/",
+    "channels": [
+      {
+        "channel_id": "6ac9378e6a5c39ccb6658af6",
+        "service": "twitter",
+        "post_id": "6b23119aee13432a3392bc69"
+      },
+      {
+        "channel_id": "6ac9375c6a5c39ccb66587b3",
+        "service": "linkedin",
+        "post_id": "6b23119a5124c03760e6e374"
+      }
+    ]
   }
 }
