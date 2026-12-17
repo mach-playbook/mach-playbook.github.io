@@ -99,4 +99,21 @@ Whenever new content (posts, pages, tabs) is generated—whether in **Antigravit
    - **PROHIBITED**: Passing nested double quotes or inline pipes `|` inside `wsl.exe -- bash -c "..."`.
    - **MANDATORY**: Use dedicated `.py` or `.sh` scripts invoked cleanly with `timeout <N>s ... < /dev/null`.
 
+---
+
+## 7. AUTOMATIC MCP PROFILE MANAGEMENT (WINDOWS / ANTIGRAVITY IDE ONLY)
+
+> ⚠️ **Scope**: This rule applies **only on Windows using Antigravity IDE**; in other IDEs or operating systems the MCP configuration process differs.
+
+1. **Session Start / Stack Detection**:
+   - Automatically detect the workspace stack and apply the corresponding MCP profile via:
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File "C:\Users\lenin\.gemini\config\mcp_profile.ps1" -Profile auto -Workspace "<ruta_actual_del_workspace>"
+     ```
+2. **Reload Policy**:
+   - If the script reports `OK`, continue normally without requesting a reload.
+   - If the script reports `CHANGED`, notify the user in one line which MCP servers were enabled/disabled so they can run **`Ctrl + Shift + P` → `Developer: Reload Window`**.
+3. **Ad-hoc Adjustments & Return to Lightweight Profile**:
+   - Use `-Add <server>` / `-Remove <server>` for temporary servers and switch back to `core` or `python` when closing web/media/research tasks.
+
 
