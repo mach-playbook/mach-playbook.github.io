@@ -331,31 +331,41 @@
     "id": 4824366,
     "url": "https://dev.to/merolhack/orquestacion-de-arquitecturas-mach-en-entornos-multi-nube-integrando-apigee-y-mulesoft-5ln",
     "canonical_url": "https://mach-playbook.github.io/posts/orquestacion-mach-multi-nube/",
-    "synced_at": "2026-10-09T16:19:13Z"
+    "synced_at": "2026-10-09T16:19:13Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-18T19:35:39Z"
   },
   "2026-07-23-arquitectura-api-first-erpnext.md": {
     "id": 4824368,
     "url": "https://dev.to/merolhack/arquitectura-api-first-para-la-integracion-de-facturacion-electronica-y-timbrado-en-sistemas-erp-4mfl",
     "canonical_url": "https://mach-playbook.github.io/posts/arquitectura-api-first-erpnext/",
-    "synced_at": "2026-10-09T16:19:50Z"
+    "synced_at": "2026-10-09T16:19:50Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-18T19:35:43Z"
   },
   "2026-07-23-automatizacion-inteligente-playwright-ollama.md": {
     "id": 4824369,
     "url": "https://dev.to/merolhack/automatizacion-de-pruebas-end-to-end-inteligentes-integrando-playwright-y-modelos-locales-ollama-3dd3",
     "canonical_url": "https://mach-playbook.github.io/posts/automatizacion-inteligente-playwright-ollama/",
-    "synced_at": "2026-10-09T16:19:54Z"
+    "synced_at": "2026-10-09T16:19:54Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-18T19:35:46Z"
   },
   "2026-07-23-finops-desmantelamiento-gcp.md": {
     "id": 4824373,
     "url": "https://dev.to/merolhack/finops-y-gestion-del-ciclo-de-vida-desmantelamiento-seguro-de-infraestructura-serverless-en-gcp-3lg2",
     "canonical_url": "https://mach-playbook.github.io/posts/finops-desmantelamiento-gcp/",
-    "synced_at": "2026-10-09T16:20:33Z"
+    "synced_at": "2026-10-09T16:20:33Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-18T19:35:49Z"
   },
   "2026-07-23-flujos-hibridos-wsl-powershell-windows.md": {
     "id": 4824375,
     "url": "https://dev.to/merolhack/flujos-de-trabajo-hibridos-para-arquitectos-cloud-orquestando-sistemas-con-wsl-powershell-y-2d1d",
     "canonical_url": "https://mach-playbook.github.io/posts/flujos-hibridos-wsl-powershell-windows/",
-    "synced_at": "2026-10-09T16:20:38Z"
+    "synced_at": "2026-10-09T16:20:38Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-18T19:35:53Z"
   },
   "2026-07-24-integracion-salesforce-data-cloud-headless.md": {
     "id": 4824378,

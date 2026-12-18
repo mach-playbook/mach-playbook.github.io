@@ -782,5 +782,21 @@
         "post_id": "6b23119a5124c03760e6e374"
       }
     ]
+  },
+  "campaign:playbook-composable-mach": {
+    "title": "Playbook: Transición Composable MACH & Strangler Fig",
+    "path": "/playbooks/",
+    "channels": [
+      {
+        "channel_id": "6ac9378e6a5c39ccb6658af6",
+        "service": "twitter",
+        "post_id": "6b258b1d2b182f5020c225f3"
+      },
+      {
+        "channel_id": "6ac9375c6a5c39ccb66587b3",
+        "service": "linkedin",
+        "post_id": "6b258b1de7c97fdf6b2ed317"
+      }
+    ]
   }
 }
