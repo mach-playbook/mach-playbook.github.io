@@ -49,7 +49,9 @@
     "id": 4824267,
     "url": "https://dev.to/merolhack/ingenieria-asistida-por-ia-desarrollo-de-habilidades-de-sistema-personalizadas-para-ides-modernos-4a49",
     "canonical_url": "https://mach-playbook.github.io/posts/habilidades-sistema-ia-ides-modernos/",
-    "synced_at": "2026-10-09T16:04:01Z"
+    "synced_at": "2026-10-09T16:04:01Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-21T22:26:35Z"
   },
   "2026-07-31-infraestructura-inmutable-despliegues-blue-green-cloud-run.md": {
     "id": 4824270,
@@ -371,25 +373,33 @@
     "id": 4824378,
     "url": "https://dev.to/merolhack/orquestacion-de-datos-de-clientes-integrando-salesforce-data-cloud-en-arquitecturas-headless-4d7j",
     "canonical_url": "https://mach-playbook.github.io/posts/integracion-salesforce-data-cloud-headless/",
-    "synced_at": "2026-10-09T16:21:16Z"
+    "synced_at": "2026-10-09T16:21:16Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-21T22:26:38Z"
   },
   "2026-07-27-estrategias-migracion-bases-datos-multi-nube.md": {
     "id": 4824379,
     "url": "https://dev.to/merolhack/estrategias-de-migracion-de-bases-de-datos-relacionales-de-aws-rds-a-gcp-cloud-sql-ojg",
     "canonical_url": "https://mach-playbook.github.io/posts/estrategias-migracion-bases-datos-multi-nube/",
-    "synced_at": "2026-10-09T16:21:19Z"
+    "synced_at": "2026-10-09T16:21:19Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-21T22:26:42Z"
   },
   "2026-07-27-trazabilidad-avanzada-traduccion-gateways-voip.md": {
     "id": 4824385,
     "url": "https://dev.to/merolhack/trazabilidad-avanzada-y-traduccion-de-gateways-en-redes-voip-core-5393",
     "canonical_url": "https://mach-playbook.github.io/posts/trazabilidad-avanzada-traduccion-gateways-voip/",
-    "synced_at": "2026-10-09T16:21:57Z"
+    "synced_at": "2026-10-09T16:21:57Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-21T22:26:45Z"
   },
   "2026-07-28-arquitecturas-orientadas-eventos-multi-nube.md": {
     "id": 4824386,
     "url": "https://dev.to/merolhack/arquitecturas-orientadas-a-eventos-en-entornos-multi-nube-orquestando-gcp-pubsub-y-aws-sqs-58mh",
     "canonical_url": "https://mach-playbook.github.io/posts/arquitecturas-orientadas-eventos-multi-nube/",
-    "synced_at": "2026-10-09T16:22:00Z"
+    "synced_at": "2026-10-09T16:22:00Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-21T22:26:49Z"
   },
   "2026-07-28-seguridad-zero-trust-microservicios-mach.md": {
     "id": 4824430,
