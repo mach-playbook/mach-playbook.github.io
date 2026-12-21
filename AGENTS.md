@@ -294,6 +294,7 @@
 > ⚠️ **MANDATORY DIRECTIVE FOR ALL AGENTS & SESSIONS**:
 > Whenever a task is mechanical or delegable, ALL AGENTS **MUST** use **`ai-router` → `delegar_ia(prompt, task_type, sensitive)`** as the single entry point.
 > *(Note: `gemma4:cloud` [HTTP 402] and `qwen3:8b-8k` are retired/obsolete; never use them.)*
+> *MCP Note:* Direct `ollama-local` (`consultar_modelo_local`) stays `disabled: true` by default in `mcp_profile.ps1` to save tokens; use **`ai-router` → `delegar_ia(prompt, task_type="offline", sensitive=True)`** (enable on demand with `-Add ollama-local`). Health-check endpoint: `http://127.0.0.1:11434`.
 
 ### Routing Policy & Delegation Matrix
 
