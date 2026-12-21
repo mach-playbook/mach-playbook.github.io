@@ -5,6 +5,8 @@
 
 ---
 
+- [2026-12-02] roadmap+ingest | Added `wiki/custom-domain-and-hosting-roadmap.md` (ROADMAP pending execution: `machplaybook.com` #1, GitHub Pages USD 0/mo + ~USD 10.44/yr domain, Cloudflare Pages Plan B, Vercel discarded) and linked from `wiki/index.md` & `wiki/adsense-policy-and-compliance.md`.
+- [2026-12-02] feat+ingest | Integrated Gemini Notebook `77885330-843f-4314-924f-f7d95e52dc63` (`mach-playbook-arquitectura-com`), purged 140 obsolete/KDP sources (298 → 158), added `scripts/sync-wiki-to-notebook.mjs` + `scripts/purge-notebook-sources.mjs`, synced LLM Wiki, and ingested TLD recommendation (`machplaybook.com` #1 / `machplaybook.dev` #2) into `wiki/gemini-notebook-integration.md` & `wiki/adsense-policy-and-compliance.md`.
 - [2026-12-02] ingest | Modularly ingested session learnings into `wiki/orchestration-efficiency-and-delegation.md`, `wiki/adsense-policy-and-compliance.md` (§9 WAIT audit), `wiki/content-syndication-and-distribution.md` (§11 CI/daily.dev gotchas), and `wiki/index.md`.
 - [2026-12-02] feat+docs | Added DEV.to `--update-ctas` backfill, Buffer `--campaign tools|playbooks` UTM spotlights, `.github/workflows/referral-drip.yml` (Mon/Wed/Fri), and documented channel ROI verdict (skip Facebook/new X; keep `@merolhack` + LinkedIn + DEV.to + daily.dev) in `wiki/content-syndication-and-distribution.md`.
 - [2026-12-02] feat+audit | Implemented P0/P1/P2 orchestration efficiency (`tools/llm-context.md`, `tools/delegate_file.py`, `tools/log_delegation.py`, `wiki/SCHEMA.md`, compacted `wiki/log.md`) and audited AdSense pre-review signals (GSC: 49 indexed, 7 clicks/833 imp, `/sitemap.xml` `Couldn't fetch`; GA4: 23 organic, 0 dev.to/daily.dev/linkedin referrals -> Verdict: WAIT).

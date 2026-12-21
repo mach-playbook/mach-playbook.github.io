@@ -292,3 +292,11 @@ See full raw exports in [`wiki/sources/audit-2026-11-22/`](sources/audit-2026-11
 
 - **Veredicto: `WAIT` (~14 días hasta ~16 de diciembre de 2026)**:
   - **Criterios `GO` para pulsar `Request review`**: cumplir al menos 2 de 3: GSC ≥ `65–80` páginas indexadas, clics/28d > `15–20`, o referrals medibles `> 0` hacia `/tools/` y `/playbooks/`. Si sigue estancado en `.github.io`, evaluar migración a dominio propio TLD.
+
+### Evaluación de Dominio Propio TLD (Recomendación de Gemini Notebook, 2026-12-02)
+Ver detalle completo y plan de migración en [`wiki/custom-domain-and-hosting-roadmap.md`](file:///ubuntu-20.04/home/merolhack/fl/mach-playbook/wiki/custom-domain-and-hosting-roadmap.md) (**Estado: ROADMAP — ejecución próxima**).
+Consulta fundamentada en el notebook `mach-playbook-arquitectura-com` (`77885330-843f-4314-924f-f7d95e52dc63`):
+- **Recomendación #1 (Óptima):** **`machplaybook.com`** — Mantiene la marca exacta (`MACH Playbook`), elimina el filtro estricto de AdSense sobre subdominios gratuitos (`.github.io`), maximiza la confianza comercial/E-E-A-T y es neutral para SEO bilingüe (116 guías ES + 34 EN).
+- **Alternativa técnica #1:** **`machplaybook.dev`** — Fuerte identidad de ingeniería para `/tools/` y `/playbooks/`, aunque ligeramente más enfocada a desarrolladores que a compradores/CTOs.
+- **Otras alternativas:** `macharchitecture.com` (amplitud editorial), `machplaybook.io` (continuidad desde `.github.io`), `composableplaybook.com` (independencia de acrónimo a futuro).
+- **Extensiones a evitar:** `.org` (asociada a entidades sin fines de lucro como `machalliance.org`, incompatible con monetización comercial) y `.tech` (menor reconocimiento y mayor historial de spam).
