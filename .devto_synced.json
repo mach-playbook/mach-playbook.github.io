@@ -57,7 +57,9 @@
     "id": 4824270,
     "url": "https://dev.to/merolhack/infraestructura-inmutable-y-despliegues-bluegreen-en-google-cloud-run-56e2",
     "canonical_url": "https://mach-playbook.github.io/posts/infraestructura-inmutable-despliegues-blue-green-cloud-run/",
-    "synced_at": "2026-10-09T16:04:18Z"
+    "synced_at": "2026-10-09T16:04:18Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-23T20:29:39Z"
   },
   "2026-08-05-automatizacion-e2e-playwright-ollama.md": {
     "id": 4824272,
@@ -405,25 +407,33 @@
     "id": 4824430,
     "url": "https://dev.to/merolhack/implementacion-de-seguridad-zero-trust-en-arquitecturas-mach-y-apis-nativas-de-la-nube-3b1k",
     "canonical_url": "https://mach-playbook.github.io/posts/seguridad-zero-trust-microservicios-mach/",
-    "synced_at": "2026-10-09T16:22:38Z"
+    "synced_at": "2026-10-09T16:22:38Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-23T20:29:25Z"
   },
   "2026-07-30-estrategias-cache-distribuida-edge-headless.md": {
     "id": 4824437,
     "url": "https://dev.to/merolhack/estrategias-de-cache-distribuida-y-edge-computing-en-arquitecturas-headless-5a0g",
     "canonical_url": "https://mach-playbook.github.io/posts/estrategias-cache-distribuida-edge-headless/",
-    "synced_at": "2026-10-09T16:22:45Z"
+    "synced_at": "2026-10-09T16:22:45Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-23T20:29:28Z"
   },
   "2026-07-30-observabilidad-integral-ecosistemas-voip.md": {
     "id": 4824447,
     "url": "https://dev.to/merolhack/observabilidad-integral-en-ecosistemas-voip-altamente-distribuidos-trazabilidad-y-analisis-de-qos-2dho",
     "canonical_url": "https://mach-playbook.github.io/posts/observabilidad-integral-ecosistemas-voip/",
-    "synced_at": "2026-10-09T16:23:22Z"
+    "synced_at": "2026-10-09T16:23:22Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-23T20:29:32Z"
   },
   "2026-07-31-gestion-segura-certificados-cfdi-cloud-native.md": {
     "id": 4824448,
     "url": "https://dev.to/merolhack/gestion-segura-de-certificados-y-firmas-digitales-cfdi-en-arquitecturas-cloud-native-4pk4",
     "canonical_url": "https://mach-playbook.github.io/posts/gestion-segura-certificados-cfdi-cloud-native/",
-    "synced_at": "2026-10-09T16:23:26Z"
+    "synced_at": "2026-10-09T16:23:26Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-23T20:29:35Z"
   },
   "2026-08-01-desarrollo-headless-nextjs-supabase.md": {
     "id": 4824453,

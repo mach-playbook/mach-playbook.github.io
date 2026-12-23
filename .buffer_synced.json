@@ -814,5 +814,21 @@
         "post_id": "6b29a7adea0c81de375cd38f"
       }
     ]
+  },
+  "campaign:playbook-finops": {
+    "title": "Playbook: FinOps, Unit Economics & Multi-SaaS",
+    "path": "/playbooks/",
+    "channels": [
+      {
+        "channel_id": "6ac9378e6a5c39ccb6658af6",
+        "service": "twitter",
+        "post_id": "6b2c2f36ee91708c6ecdc8c2"
+      },
+      {
+        "channel_id": "6ac9375c6a5c39ccb66587b3",
+        "service": "linkedin",
+        "post_id": "6b2c2f3719ced2050a6cb6fe"
+      }
+    ]
   }
 }
