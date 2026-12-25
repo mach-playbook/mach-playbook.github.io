@@ -439,31 +439,41 @@
     "id": 4824453,
     "url": "https://dev.to/merolhack/arquitecturas-serverless-en-el-borde-desarrollo-headless-con-nextjs-y-supabase-3974",
     "canonical_url": "https://mach-playbook.github.io/posts/desarrollo-headless-nextjs-supabase/",
-    "synced_at": "2026-10-09T16:24:03Z"
+    "synced_at": "2026-10-09T16:24:03Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-25T20:27:27Z"
   },
   "2026-08-01-mitigacion-fraude-voip-opensips.md": {
     "id": 4824454,
     "url": "https://dev.to/merolhack/ingenieria-de-trafico-voip-mitigacion-de-fraude-y-gestion-de-capacidad-con-opensips-pia",
     "canonical_url": "https://mach-playbook.github.io/posts/mitigacion-fraude-voip-opensips/",
-    "synced_at": "2026-10-09T16:24:07Z"
+    "synced_at": "2026-10-09T16:24:07Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-25T20:27:30Z"
   },
   "2026-08-03-ci-cd-microservicios-multi-repositorio.md": {
     "id": 4824460,
     "url": "https://dev.to/merolhack/orquestacion-de-microservicios-estrategias-de-cicd-en-entornos-multi-repositorio-4200",
     "canonical_url": "https://mach-playbook.github.io/posts/ci-cd-microservicios-multi-repositorio/",
-    "synced_at": "2026-10-09T16:24:45Z"
+    "synced_at": "2026-10-09T16:24:45Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-25T20:27:34Z"
   },
   "2026-08-03-migracion-wordpress-jekyll-github-actions.md": {
     "id": 4824461,
     "url": "https://dev.to/merolhack/de-monolito-a-estatico-migrando-de-wordpress-a-arquitecturas-ssg-con-jekyll-y-github-actions-2cnk",
     "canonical_url": "https://mach-playbook.github.io/posts/migracion-wordpress-jekyll-github-actions/",
-    "synced_at": "2026-10-09T16:24:49Z"
+    "synced_at": "2026-10-09T16:24:49Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-25T20:27:37Z"
   },
   "2026-08-04-analitica-web-seo-arquitecturas-headless.md": {
     "id": 4824468,
     "url": "https://dev.to/merolhack/analitica-web-y-core-web-vitals-en-arquitecturas-headless-integrando-google-analytics-y-search-4b9j",
     "canonical_url": "https://mach-playbook.github.io/posts/analitica-web-seo-arquitecturas-headless/",
-    "synced_at": "2026-10-09T16:25:27Z"
+    "synced_at": "2026-10-09T16:25:27Z",
+    "cta_updated": true,
+    "cta_updated_at": "2026-12-25T20:27:40Z"
   },
   "2026-08-04-arquitecturas-mach-serverless-nestjs-postgresql.md": {
     "id": 4824470,
